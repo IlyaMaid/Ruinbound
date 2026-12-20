@@ -87,13 +87,26 @@ final class EnemyRenderer {
         return assets.frames(stem + ".png", size, size);
     }
 
-    void draw(SpriteBatch batch, Enemy enemy) {
+    void drawAll(SpriteBatch batch, Enemy[] enemies, boolean finished) {
+        for (Enemy enemy : enemies) {
+            if (enemy.hp == 0) continue;
+            if (!finished && enemy.attackState == MELEE_WINDUP) {
+                batch.setColor(1f, 0.72f, 0.43f, 1f);
+            } else if (!finished && enemy.attackState == RANGED_WINDUP) {
+                batch.setColor(0.90f, 0.64f, 1f, 1f);
+            }
+            draw(batch, enemy);
+            batch.setColor(1f, 1f, 1f, 1f);
+        }
+    }
+
+    private void draw(SpriteBatch batch, Enemy enemy) {
         TextureRegion frame = frame(enemy);
         float size = (enemy.type.boss ? 64 : 40) * RoomTiles.TILE_SCALE;
         batch.draw(frame, enemy.cx() - size / 2f, enemy.y - FEET_PADDING * RoomTiles.TILE_SCALE, size, size);
     }
 
-    TextureRegion frame(Enemy enemy) {
+    private TextureRegion frame(Enemy enemy) {
         Motion motion = motions.get(enemy.type);
         int direction = enemy.type.boss ? 0 : HeroPose.directionIndex(enemy.facing);
         AttackFrames windup = motion.attacks.get(enemy.attackState);

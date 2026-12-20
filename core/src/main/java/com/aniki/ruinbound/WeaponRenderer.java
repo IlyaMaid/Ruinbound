@@ -2,28 +2,58 @@ package com.aniki.ruinbound;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
+import java.util.EnumMap;
+
 final class WeaponRenderer {
+    static final int LABEL_WIDTH = 132;
     private static final float SWORD_GRIP_X = 18f;
     private static final float BOW_GRIP_X = 20f;
     private static final float HELD_GRIP_Y = 22f;
     private static final float SWORD_BLADE_ANGLE = 36f;
-    private static final int TRAIL_SEGMENTS = 12;
     private static final float[] HELD_ROTATION = {-90f, 0f, 0f, 90f};
 
+    private static final class WeaponArt {
+        final Texture held;
+        final Texture floor;
+        final Texture slot;
+
+        WeaponArt(Texture held, Texture floor, Texture slot) {
+            this.held = held;
+            this.floor = floor;
+            this.slot = slot;
+        }
+    }
+
+    private final EnumMap<Weapon, WeaponArt> weaponArt = new EnumMap<>(Weapon.class);
     private final SpriteBatch batch;
     private final Texture arrow;
 
     WeaponRenderer(SpriteBatch batch, AssetLoader assets) {
         this.batch = batch;
         arrow = assets.texture("hero-arrow.png");
+        for (Weapon weapon : Weapon.values()) {
+            String name = weapon.spriteName;
+            weaponArt.put(weapon, new WeaponArt(assets.texture(name + "-held.png"),
+                assets.texture(name + "-floor.png"), assets.texture(name + "-slot.png")));
+        }
     }
 
-    void drawHeld(Texture texture, boolean ranged, boolean heavy, int direction, Vector2 grip,
+    Texture icon(Weapon weapon) {
+        return weaponArt.get(weapon).slot;
+    }
+
+    float floorHalfHeight(Weapon weapon) {
+        return weaponArt.get(weapon).floor.getHeight() * RoomTiles.TILE_SCALE / 2f;
+    }
+
+    void drawHeld(Weapon weapon, int direction, Vector2 grip,
                   Vector2 attackDirection, float phaseTime, float phaseDuration, boolean released) {
+        Texture texture = weaponArt.get(weapon).held;
+        boolean ranged = weapon.ranged;
+        boolean heavy = weapon == Weapon.HEAVY_SWORD;
         float width = texture.getWidth() * RoomTiles.TILE_SCALE;
         float height = texture.getHeight() * RoomTiles.TILE_SCALE;
         boolean flip = direction == 1;
@@ -71,49 +101,11 @@ final class WeaponRenderer {
             (progress - followThroughEnd) / (1f - followThroughEnd));
     }
 
-    void drawSwordTrail(ShapeRenderer shapes, float[] corners, boolean heavy, float opacity) {
-        shapes.setColor(0.20f, 0.26f, 0.28f, 0.68f * opacity);
-        drawTrailBand(shapes, corners, 0f, heavy ? 0.33f : 0.21f);
-        shapes.setColor(0.88f, 0.96f, 1f, 0.94f * opacity);
-        drawTrailBand(shapes, corners, 0.025f, heavy ? 0.22f : 0.12f);
-    }
-
-    // Build the crescent in the same local coordinates as the hit rectangle.
-    private void drawTrailBand(ShapeRenderer shapes, float[] corners, float inset, float thickness) {
-        float originX = corners[0];
-        float originY = corners[1];
-        float forwardX = corners[2] - originX;
-        float forwardY = corners[3] - originY;
-        float acrossX = corners[6] - originX;
-        float acrossY = corners[7] - originY;
-        float edgeX = originX + forwardX * 0.30f;
-        float edgeY = originY + forwardY * 0.30f;
-        float insideX = edgeX;
-        float insideY = edgeY;
-        for (int step = 1; step <= TRAIL_SEGMENTS; step++) {
-            float across = (float) step / TRAIL_SEGMENTS;
-            float arch = MathUtils.sin(MathUtils.PI * across);
-            float outside = 0.30f + (0.70f - inset) * arch;
-            float inside = outside - thickness * arch;
-            float baseX = originX + acrossX * across;
-            float baseY = originY + acrossY * across;
-            float nextEdgeX = baseX + forwardX * outside;
-            float nextEdgeY = baseY + forwardY * outside;
-            float nextInsideX = baseX + forwardX * inside;
-            float nextInsideY = baseY + forwardY * inside;
-            shapes.triangle(edgeX, edgeY, nextEdgeX, nextEdgeY, insideX, insideY);
-            shapes.triangle(insideX, insideY, nextEdgeX, nextEdgeY, nextInsideX, nextInsideY);
-            edgeX = nextEdgeX;
-            edgeY = nextEdgeY;
-            insideX = nextInsideX;
-            insideY = nextInsideY;
-        }
-    }
-
-    void drawFloor(Texture texture, float centerX, float centerY) {
+    void drawFloor(FloorWeapon loot) {
+        Texture texture = weaponArt.get(loot.weapon).floor;
         float width = texture.getWidth() * RoomTiles.TILE_SCALE;
         float height = texture.getHeight() * RoomTiles.TILE_SCALE;
-        batch.draw(texture, centerX - width / 2f, centerY - height / 2f, width, height);
+        batch.draw(texture, loot.x - width / 2f, loot.y - height / 2f, width, height);
     }
 
     void drawArrow(float tipX, float tipY, float rotation) {
