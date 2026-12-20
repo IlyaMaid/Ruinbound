@@ -53,8 +53,11 @@ final class ProjectileSystem {
         Iterator<Projectile> shots = game.projectiles.iterator();
         while (shots.hasNext() && game.heroHp > 0 && !game.roomCompleted) {
             Projectile shot = shots.next();
-            if (shot.owner == ShotOwner.ENEMY && game.room.isGateOpen()) continue;
-            if (!advanceProjectile(game, shot, shot.velocityX * deltaTime, shot.velocityY * deltaTime)) shots.remove();
+            if (shot.owner == ShotOwner.ENEMY && game.room.isGateOpen()) {
+                shots.remove();
+            } else if (!advanceProjectile(game, shot, shot.velocityX * deltaTime, shot.velocityY * deltaTime)) {
+                shots.remove();
+            }
         }
     }
 
@@ -85,9 +88,9 @@ final class ProjectileSystem {
         }
 
         if (targetHit < obstacleHit) {
-            if (enemyHit != null) CombatSystem.damageEnemy(game, enemyHit, shot.damage);
+            if (enemyHit != null) game.damageEnemy(enemyHit, shot.damage);
             else if (shot.volley == null || !shot.volley.hitHero) {
-                CombatSystem.hurtHero(game, shot.damage);
+                game.hurtHero(shot.damage);
                 if (shot.volley != null) shot.volley.hitHero = true;
             }
             return false;

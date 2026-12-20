@@ -243,7 +243,17 @@ final class GameSession {
         return Vector2.dst2(x + SQUARE_SIZE / 2f, y + SQUARE_SIZE / 2f, targetX, targetY);
     }
 
-    void onEnemyDefeated(Enemy enemy) {
+    void damageEnemy(Enemy enemy, int damage) {
+        if (enemy.hp == 0) return;
+        enemy.hp = Math.max(0, enemy.hp - damage);
+        if (enemy.hp == 0) onEnemyDefeated(enemy);
+    }
+
+    void hurtHero(int damage) {
+        heroHp = Math.max(0, heroHp - damage);
+    }
+
+    private void onEnemyDefeated(Enemy enemy) {
         if (enemy.drop != null) {
             float dropX = enemy.cx();
             float dropY = enemy.cy();

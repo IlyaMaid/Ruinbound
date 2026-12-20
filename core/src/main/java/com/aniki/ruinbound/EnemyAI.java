@@ -93,12 +93,12 @@ final class EnemyAI {
                 e.attackState = EnemyAttackState.DASH;
                 return;
             case MELEE_WINDUP:
-                if (distance <= e.type.attackRange && visible) CombatSystem.hurtHero(game, e.type.boss ? 2 : 1);
+                if (distance <= e.type.attackRange && visible) game.hurtHero(e.type.boss ? 2 : 1);
                 break;
             case FLOOR_WARNING:
                 for (Vector2 mark : e.marks) {
                     if (game.distanceToHeroSquared(mark.x, mark.y) <= Enemy.BLAST_RADIUS * Enemy.BLAST_RADIUS) {
-                        CombatSystem.hurtHero(game, 1);
+                        game.hurtHero(1);
                         break;
                     }
                 }
@@ -127,7 +127,7 @@ final class EnemyAI {
         heroBounds.set(game.x, game.y, SQUARE_SIZE, SQUARE_SIZE);
         if (RoomCollision.segmentHitFraction(heroBounds, oldX, oldY,
                 e.cx() - oldX, e.cy() - oldY, e.size / 2) <= 1 && visible) {
-            CombatSystem.hurtHero(game, 1);
+            game.hurtHero(1);
             recover(e, null);
         } else if (wall <= 1 || e.dashLength <= 0) recover(e, null);
     }

@@ -34,7 +34,7 @@ public final class CampaignCheck {
     }
 
     private void checkClear() {
-        game.enemies[0].hp = 0;
+        game.damageEnemy(game.enemies[0], game.enemies[0].hp);
         Enemy last = game.enemies[1];
         last.hp = 1;
         game.projectiles.add(new Projectile(ShotOwner.HERO,
@@ -44,6 +44,16 @@ public final class CampaignCheck {
         tick(0, 0, false, false);
         require(game.room.isGateOpen() && game.projectiles.isEmpty(), "shots after clear");
         require(game.heroHp == GameSession.HERO_MAX_HP, "damage after clear");
+
+        // With the gate already open, there is no gate transition to trigger bulk removal.
+        Projectile arrow = new Projectile(ShotOwner.HERO, ProjectileArt.ARROW, game.x, game.y, 1, 0, 1);
+        game.projectiles.add(new Projectile(ShotOwner.ENEMY,
+            ProjectileArt.ARROW, game.x - 6, game.y + 20, 1, 0, 1));
+        game.projectiles.add(arrow);
+        tick(0, 0, false, false);
+        require(game.projectiles.size() == 1 && game.projectiles.get(0) == arrow && arrow.x > game.x,
+            "only the hero's arrow should advance after clear");
+        require(game.heroHp == GameSession.HERO_MAX_HP, "damage with open gate");
     }
 
     private void checkRecovery() {

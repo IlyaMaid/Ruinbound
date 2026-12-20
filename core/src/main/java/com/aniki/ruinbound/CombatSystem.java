@@ -128,23 +128,13 @@ final class CombatSystem {
             enemyHitbox.setPosition(enemy.x, enemy.y);
             if (Intersector.overlapConvexPolygons(game.attackArea, enemyHitbox)) {
                 if (sword == Weapon.CLEAVER) {
-                    damageEnemy(game, enemy, sword.damage);
+                    game.damageEnemy(enemy, sword.damage);
                     continue;
                 }
                 nearest = enemy;
                 nearestDistance = distance;
             }
         }
-        if (nearest != null) damageEnemy(game, nearest, sword.damage);
-    }
-
-    static void damageEnemy(GameSession game, Enemy enemy, int damage) {
-        if (enemy.hp == 0) return;
-        enemy.hp = Math.max(0, enemy.hp - damage);
-        if (enemy.hp == 0) game.onEnemyDefeated(enemy);
-    }
-
-    static void hurtHero(GameSession game, int damage) {
-        game.heroHp = Math.max(0, game.heroHp - damage);
+        if (nearest != null) game.damageEnemy(nearest, sword.damage);
     }
 }
