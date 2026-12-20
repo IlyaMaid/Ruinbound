@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
 
 import static com.badlogic.gdx.graphics.Texture.TextureFilter.Nearest;
 
@@ -18,6 +20,10 @@ final class AssetLoader implements Disposable {
     AssetLoader() {
         pixelArt.minFilter = Nearest;
         pixelArt.magFilter = Nearest;
+    }
+
+    JsonValue json(String path) {
+        return new JsonReader().parse(manager.getFileHandleResolver().resolve(path));
     }
 
     Texture texture(String path) {

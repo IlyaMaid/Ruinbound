@@ -2,90 +2,101 @@ package com.aniki.ruinbound;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.JsonValue;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
 
 import static com.aniki.ruinbound.GameSession.SQUARE_SIZE;
+import static com.aniki.ruinbound.RoomTiles.TILE_SCALE;
 
 final class HeroRenderer {
+    private static final String ROOT = "hero/warden/";
+
+    private static final class Sheets {
+        final Texture body, fingers;
+        final EnumMap<Weapon, Texture> weapons = new EnumMap<>(Weapon.class);
+
+        Sheets(AssetLoader assets, JsonValue clip) {
+            body = assets.texture(ROOT + clip.getString("body"));
+            fingers = assets.texture(ROOT + clip.getString("fingers"));
+            for (Weapon weapon : Weapon.values()) {
+                String path = clip.get("weapons").getString(weapon.spriteName, null);
+                if (path != null) weapons.put(weapon, assets.texture(ROOT + path));
+            }
+        }
+    }
+
     private final SpriteBatch batch;
     private final WeaponRenderer weapons;
-    private final Vector2 heroGrip = new Vector2();
-    private final TextureRegion[] heroIdle;
-    private final TextureRegion[][] heroWalk;
+    private final HeroAnimation animation;
+    private final Map<String, Sheets> sheets = new HashMap<>();
+    private final Vector2 grip = new Vector2();
+    private final int feetX, feetY;
 
     HeroRenderer(SpriteBatch batch, AssetLoader assets, WeaponRenderer weapons) {
         this.batch = batch;
         this.weapons = weapons;
-        heroIdle = idleFrames(assets.texture("hero-idle.png"));
-        heroWalk = assets.frames("hero-walk.png",
-            heroIdle[0].getRegionWidth(), heroIdle[0].getRegionHeight());
+        JsonValue data = assets.json(ROOT + "hero.json");
+        feetX = data.get("feet").getInt(0);
+        feetY = data.get("feet").getInt(1);
+        animation = new HeroAnimation(data);
+        for (JsonValue clip : data.get("clips")) sheets.put(clip.name, new Sheets(assets, clip));
     }
 
-    private TextureRegion[] idleFrames(Texture sheet) {
-        return TextureRegion.split(sheet, sheet.getWidth() / HeroPose.DIRECTION_COUNT, sheet.getHeight())[0];
+    boolean playingDeath() {
+        return animation.playingDeath();
     }
 
-    void draw(GameSession game, boolean animate) {
-        Vector2 facing = animate && game.heroAttack != null ? game.heroAttack.direction : game.facing;
-        int direction = HeroPose.directionIndex(facing);
-        TextureRegion heroFrame = game.heroWalkFrame < 0 ? heroIdle[direction] : heroWalk[direction][game.heroWalkFrame];
-        drawHeroPose(game, heroFrame, animate);
-        HeroPose.locateGrip(heroGrip, game.x + SQUARE_SIZE / 2f, game.y,
-            heroFrame.getRegionWidth(), heroFrame.getRegionHeight(), direction, game.heroWalkFrame);
-        drawHeldWeapon(game, direction, animate);
-    }
-
-    private void drawActor(TextureRegion frame, float feetX, float feetY, int solePadding) {
-        float width = frame.getRegionWidth() * RoomTiles.TILE_SCALE;
-        float height = frame.getRegionHeight() * RoomTiles.TILE_SCALE;
-        batch.draw(frame, feetX - width / 2f, feetY - solePadding * RoomTiles.TILE_SCALE, width, height);
-    }
-
-    private void drawHeroPose(GameSession game, TextureRegion frame, boolean animate) {
-        float feetX = game.x + SQUARE_SIZE / 2f;
-        int lean = 0;
-        if (animate && game.heroAttack != null) {
-            if (game.heroAttack.weapon.ranged) {
-                if (game.heroAttackReleased) lean = -MathUtils.round(2f * (1f - game.heroAttackTime / game.heroAttack.recovery()));
-            } else {
-                int reach = game.heroAttack.weapon == Weapon.HEAVY_SWORD ? 2 : 1;
-                lean = game.heroAttackReleased ? MathUtils.round(reach * (1f - game.heroAttackTime / game.heroAttack.recovery()))
-                    : -MathUtils.round(reach * game.heroAttackTime / game.heroAttack.windup());
-            }
+    void draw(GameSession game, float delta) {
+        animation.update(game, delta);
+        JsonValue frame = animation.frame();
+        JsonValue rect = frame.get("rect");
+        Sheets art = sheets.get(animation.action);
+        float left = Math.round(game.x + SQUARE_SIZE / 2f - feetX * TILE_SCALE);
+        float top = Math.round(game.y + feetY * TILE_SCALE);
+        boolean behind = frame.getString("z").equals("behind");
+        boolean armed = frame.getBoolean("visible");
+        if (armed && behind) drawWeapon(game, art, frame, left, top);
+        drawCell(art.body, rect, left, top);
+        if (armed && !behind) {
+            drawWeapon(game, art, frame, left, top);
+            drawCell(art.fingers, rect, left, top);
         }
-        if (lean == 0) {
-            drawActor(frame, feetX, game.y, HeroPose.SOLE_PADDING);
+    }
+
+    private void drawCell(Texture sheet, JsonValue rect, float left, float top) {
+        int w = rect.getInt(2), h = rect.getInt(3);
+        batch.draw(sheet, left, top - h * TILE_SCALE, w * TILE_SCALE, h * TILE_SCALE,
+            rect.getInt(0), rect.getInt(1), w, h, false, false);
+    }
+
+    private void drawWeapon(GameSession game, Sheets art, JsonValue frame, float left, float top) {
+        Weapon weapon = game.weaponSlots[game.activeSlot];
+        JsonValue hand = frame.get("hands").get(frame.getString("activeHand"));
+        grip.set(left + (hand.getInt(0) + 0.5f) * TILE_SCALE, top - (hand.getInt(1) + 0.5f) * TILE_SCALE);
+        Texture sheet = art.weapons.get(weapon);
+        if (sheet == null) {
+            // The spear, hunter bow and sabre still use their original held sprites.
+            HeroAttack attack = animation.action.equals("damage") || animation.action.equals("death")
+                ? null : game.heroAttack;
+            float duration = attack == null ? 0 : game.heroAttackReleased ? attack.recovery() : attack.windup();
+            weapons.drawHeld(weapon, animation.direction, grip, attack == null ? null : attack.direction,
+                game.heroAttackTime, duration, game.heroAttackReleased);
             return;
         }
 
-        // Lean with the attack using the head and shoulders, keeping the hand and feet fixed.
-        int scale = RoomTiles.TILE_SCALE;
-        int headRows = 12;
-        int shoulderRows = 5;
-        float left = feetX - frame.getRegionWidth() * scale / 2f;
-        float bottom = game.y - HeroPose.SOLE_PADDING * scale;
-        float headShift = game.heroAttack.direction.x * lean * scale;
-        float topShift = game.heroAttack.direction.y * lean * scale;
-        drawHeroBand(frame, left, bottom, headRows + shoulderRows,
-            frame.getRegionHeight() - headRows - shoulderRows, 0f);
-        drawHeroBand(frame, left + headShift / 2f, bottom, headRows, shoulderRows, 0f);
-        drawHeroBand(frame, left + headShift, bottom, 0, headRows, topShift);
-    }
-
-    private void drawHeroBand(TextureRegion frame, float left, float bottom, int row, int rows, float heightOffset) {
-        int scale = RoomTiles.TILE_SCALE;
-        float bandY = bottom + (frame.getRegionHeight() - row - rows) * scale;
-        batch.draw(frame.getTexture(), left, bandY, frame.getRegionWidth() * scale, rows * scale + heightOffset,
-            frame.getRegionX(), frame.getRegionY() + row, frame.getRegionWidth(), rows, false, false);
-    }
-
-    private void drawHeldWeapon(GameSession game, int direction, boolean animate) {
-        Weapon weapon = game.weaponSlots[game.activeSlot];
-        HeroAttack attack = animate && game.heroAttack != null && game.heroAttack.weapon == weapon ? game.heroAttack : null;
-        float duration = attack == null ? 0f : game.heroAttackReleased ? attack.recovery() : attack.windup();
-        weapons.drawHeld(weapon, direction, heroGrip,
-            attack == null ? null : attack.direction, game.heroAttackTime, duration, game.heroAttackReleased);
+        // Match the cropped sprite's grip to the centre of the active hand pixel.
+        JsonValue overlay = frame.get("weapon").get(weapon.spriteName);
+        JsonValue bounds = overlay.get("bounds");
+        JsonValue origin = overlay.get("gripInBounds");
+        JsonValue rect = frame.get("rect");
+        int w = bounds.getInt(2), h = bounds.getInt(3);
+        float x = grip.x - (origin.getInt(0) + 0.5f) * TILE_SCALE;
+        float y = grip.y - (h - origin.getInt(1) - 0.5f) * TILE_SCALE;
+        batch.draw(sheet, x, y, w * TILE_SCALE, h * TILE_SCALE,
+            rect.getInt(0) + bounds.getInt(0), rect.getInt(1) + bounds.getInt(1), w, h, false, false);
     }
 }

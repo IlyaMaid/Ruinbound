@@ -70,10 +70,18 @@ final class GameScreen extends ScreenAdapter {
             FrameCommands commands = touch == null ? desktop.read(Gdx.input) : touch.read();
             session.update(commands, delta);
         }
-        if (overlay != needsOverlay()) bindInput();
-
         viewport.apply();
-        renderer.draw(session, touch != null);
+        renderer.draw(session, touch != null, delta);
+
+        // Simulation is already stopped. Do not cover the fall or enable invisible menu buttons.
+        if (renderer.playingDeath()) {
+            if (touch != null && Gdx.input.getInputProcessor() != null) {
+                touch.reset();
+                Gdx.input.setInputProcessor(null);
+            }
+            return;
+        }
+        if (overlay != needsOverlay()) bindInput();
         if (touch != null && !overlay) touch.draw(session, renderer);
         if (overlay) app.ui.overlay(session);
     }

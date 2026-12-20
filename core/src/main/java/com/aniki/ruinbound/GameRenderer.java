@@ -21,12 +21,16 @@ final class GameRenderer {
         screen.set(projection);
     }
 
-    void draw(GameSession game, boolean mobile) {
+    void draw(GameSession game, boolean mobile, float delta) {
         boolean finished = game.heroHp == 0 || game.roomCompleted;
         ScreenUtils.clear(0.11f, 0.14f, 0.115f, 1f);
-        world.draw(game, screen, mobile, finished);
+        world.draw(game, screen, mobile, finished, delta);
         context.setProjection(screen);
         hud.draw(game, mobile, finished);
+    }
+
+    boolean playingDeath() {
+        return world.hero.playingDeath();
     }
 
     Texture icon(Weapon weapon) {

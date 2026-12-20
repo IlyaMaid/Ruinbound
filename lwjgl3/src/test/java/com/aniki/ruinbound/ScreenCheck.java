@@ -102,6 +102,13 @@ public final class ScreenCheck extends Ruinbound {
             run.hurtHero(run.heroHp);
         }
         super.render();
+        if (!victory) {
+            require(Gdx.input.getInputProcessor() == null, "no invisible retry during the fall");
+            GameScreen play = (GameScreen) getScreen();
+            play.render(.4f);
+            capture("fall");
+            play.render(.5f);
+        }
         require(menu.actions[0] == RETRY && Gdx.input.getInputProcessor() == menu, "result takes input");
     }
 
@@ -128,6 +135,10 @@ public final class ScreenCheck extends Ruinbound {
 
     private void snapshot(String name) {
         super.render();
+        capture(name);
+    }
+
+    private void capture(String name) {
         Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(),
             Gdx.graphics.getBackBufferHeight());
         try {

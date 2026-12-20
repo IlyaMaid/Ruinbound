@@ -36,7 +36,8 @@ final class WeaponRenderer {
         arrow = assets.texture("hero-arrow.png");
         for (Weapon weapon : Weapon.values()) {
             String name = weapon.spriteName;
-            weaponArt.put(weapon, new WeaponArt(assets.texture(name + "-held.png"),
+            boolean legacy = weapon == Weapon.FOREST_SPEAR || weapon == Weapon.HUNTER_BOW || weapon == Weapon.SABRE;
+            weaponArt.put(weapon, new WeaponArt(legacy ? assets.texture(name + "-held.png") : null,
                 assets.texture(name + "-floor.png"), assets.texture(name + "-slot.png")));
         }
     }
