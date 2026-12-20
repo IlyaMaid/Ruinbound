@@ -21,7 +21,7 @@ public class Ruinbound extends ApplicationAdapter {
         renderer = new GameRenderer(assets);
         if (Gdx.app.getType() == Application.ApplicationType.Android) {
             touchControls = new TouchControls(assets);
-            Gdx.input.setInputProcessor(touchControls);
+            Gdx.input.setInputProcessor(touchControls.inputProcessor());
         }
         resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
