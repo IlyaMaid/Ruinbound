@@ -28,13 +28,13 @@ final class TouchControls implements Disposable {
 
     void reset() {
         input.reset();
+        input.setState(false, false, false);
     }
 
     void draw(GameSession game, GameRenderer art) {
-        boolean finished = game.heroHp == 0 || game.roomCompleted;
         GameSession.Interaction action = game.interaction();
-        input.setState(game.paused, finished, action != null);
-        hud.draw(game, art, finished, action, input.movement(), input.attackHeld());
+        input.setState(false, false, action != null);
+        hud.draw(game, art, action, input.movement(), input.attackHeld());
     }
 
     @Override public void dispose() {

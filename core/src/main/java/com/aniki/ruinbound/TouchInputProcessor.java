@@ -1,5 +1,6 @@
 package com.aniki.ruinbound;
 
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
 
@@ -53,6 +54,13 @@ final class TouchInputProcessor extends InputAdapter {
         movePointer = attackPointer = -1;
         movement.setZero();
         clearActions();
+    }
+
+    @Override public boolean keyDown(int key) {
+        if (key != Input.Keys.BACK && key != Input.Keys.ESCAPE) return false;
+        reset();
+        togglePause = true;
+        return true;
     }
 
     @Override public boolean touchDown(int x, int y, int pointer, int button) {

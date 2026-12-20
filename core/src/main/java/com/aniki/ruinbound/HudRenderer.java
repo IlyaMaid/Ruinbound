@@ -7,8 +7,6 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Align;
 
 import static com.aniki.ruinbound.GameSession.HERO_MAX_HP;
-import static com.aniki.ruinbound.GameSession.WORLD_HEIGHT;
-import static com.aniki.ruinbound.GameSession.WORLD_WIDTH;
 import static com.aniki.ruinbound.WeaponRenderer.LABEL_WIDTH;
 
 final class HudRenderer {
@@ -39,7 +37,6 @@ final class HudRenderer {
     void draw(GameSession game, boolean mobile, boolean finished) {
         Enemy boss = !finished && game.enemies[0].type.boss ? game.enemies[0] : null;
         context.beginShapes();
-        if (finished || game.paused) drawPanel();
         if (boss != null) drawBossHealth(boss);
         if (!mobile) drawBackground(game.heroHp, HERO_MAX_HP, game.activeSlot, game.weaponSlots.length);
         context.endShapes();
@@ -49,17 +46,8 @@ final class HudRenderer {
             font.draw(batch, boss.type.title + "  " + boss.hp + "/" + boss.type.health,
                 196, 473, 248, Align.center, false);
         }
-        if (!mobile) drawDesktopContent(game, finished);
+        if (!mobile) drawDesktopContent(game);
         batch.end();
-    }
-
-    private void drawPanel() {
-        shapes.setColor(0.07f, 0.08f, 0.11f, 0.72f);
-        shapes.rect(0f, 0f, WORLD_WIDTH, WORLD_HEIGHT);
-        shapes.setColor(.88f, .68f, .32f, 1);
-        shapes.rect(170, 134, 300, 212);
-        shapes.setColor(.06f, .12f, .15f, 1);
-        shapes.rect(173, 137, 294, 206);
     }
 
     private void drawBossHealth(Enemy boss) {
@@ -69,24 +57,12 @@ final class HudRenderer {
         shapes.rect(200, 451, 240f * boss.hp / boss.type.health, 6);
     }
 
-    private void drawDesktopContent(GameSession game, boolean finished) {
-        if (game.paused) {
-            drawPanelText("Пауза", 264f);
-            drawPanelText("Esc · продолжить   /   R · начать заново", 230f);
-        }
+    private void drawDesktopContent(GameSession game) {
         drawHealthText(game.heroHp, HERO_MAX_HP);
         font.draw(batch, game.roomNumber + "/" + GameSession.ROOM_COUNT, 534f, 19f);
         for (int slot = 0; slot < game.weaponSlots.length; slot++) {
             drawSlotContent(slot, game.weaponSlots[slot]);
         }
-        if (finished) {
-            drawPanelText(game.roomCompleted ? "Победа" : "Поражение", 264f);
-            drawPanelText("R · начать заново", 230f);
-        }
-    }
-
-    private void drawPanelText(String text, float y) {
-        font.draw(batch, text, 0f, y, WORLD_WIDTH, Align.center, false);
     }
 
     private void drawBackground(int hp, int maxHp, int activeSlot, int slotCount) {

@@ -33,7 +33,7 @@ final class TouchHudRenderer implements Disposable {
         }
     }
 
-    void draw(GameSession game, GameRenderer art, boolean finished, GameSession.Interaction action,
+    void draw(GameSession game, GameRenderer art, GameSession.Interaction action,
               Vector2 movement, boolean attackHeld) {
         layout.viewport.apply();
         context.setProjection(layout.viewport.getCamera().combined);
@@ -43,39 +43,18 @@ final class TouchHudRenderer implements Disposable {
         panel(health, false);
         shapes.setColor(.25f, .84f, .72f, 1);
         shapes.rect(health.x+4, health.y+5, (health.width-8)*game.heroHp/GameSession.HERO_MAX_HP, 18);
-        if (!finished) panel(pause, false);
-        if (game.paused || finished) panel(layout.restart, true);
-        else if (action != null) panel(layout.use, true);
+        panel(pause, false);
+        if (action != null) panel(layout.use, true);
         context.endShapes();
 
         batch.begin();
         label(game.heroHp+" / "+GameSession.HERO_MAX_HP, health);
         font.draw(batch, game.map.region.title+"  "+game.roomNumber+"/"+GameSession.ROOM_COUNT, health.x, health.y-8);
         batch.draw(textures.get(Art.HEART), health.x+4, health.y+2, 24, 24);
-        if (game.paused) label("Играть", pause);
-        else if (!finished) batch.draw(textures.get(Art.PAUSE), pause.x+10, pause.y+4, 40, 40);
-        if (game.paused || finished) {
-            drawOverlay(game);
-        } else {
-            drawControls(game, art, movement, attackHeld);
-            if (action != null) drawInteraction(action);
-        }
+        batch.draw(textures.get(Art.PAUSE), pause.x+10, pause.y+4, 40, 40);
+        drawControls(game, art, movement, attackHeld);
+        if (action != null) drawInteraction(action);
         batch.end();
-    }
-
-    private void drawOverlay(GameSession game) {
-        Rectangle restart = layout.restart;
-        float width = layout.viewport.getWorldWidth();
-        label("Начать заново", restart);
-        font.setColor(1, .79f, .40f, 1);
-        font.getData().setScale(HudFont.SCALE * 1.6f);
-        font.draw(batch, game.paused ? "Пауза" : game.roomCompleted ? "Победа" : "Поражение",
-            0, restart.y+157, width, Align.center, false);
-        font.getData().setScale(HudFont.SCALE);
-        font.setColor(1, 1, 1, 1);
-        String summary = game.roomCompleted ? "Пройдено комнат: " + GameSession.ROOM_COUNT
-            : game.map.region.title + " · Комната " + game.roomNumber;
-        font.draw(batch, summary, 0, restart.y+111, width, Align.center, false);
     }
 
     private void drawControls(GameSession game, GameRenderer art, Vector2 movement, boolean attackHeld) {
