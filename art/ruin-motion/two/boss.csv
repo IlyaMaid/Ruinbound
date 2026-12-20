@@ -1,0 +1,13 @@
+﻿Файл;Кадр;Лист;Опора от левого нижнего угла;Кадр события (с 1)
+crown-fan-active.png;64x64;128x64;(32,4);1
+crown-fan-windup.png;64x64;192x64;(32,4);—
+crown-marks-active.png;64x64;128x64;(32,4);1
+crown-marks-windup.png;64x64;192x64;(32,4);—
+giant-dash-active.png;64x64;128x64;(32,4);1
+giant-dash-windup.png;64x64;192x64;(32,4);—
+giant-sweep-active.png;64x64;128x64;(32,4);1
+giant-sweep-windup.png;64x64;192x64;(32,4);—
+golem-dash-active.png;64x64;128x64;(32,4);1
+golem-dash-windup.png;64x64;192x64;(32,4);—
+golem-smash-active.png;64x64;128x64;(32,4);1
+golem-smash-windup.png;64x64;192x64;(32,4);—

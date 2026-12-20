@@ -1,0 +1,15 @@
+﻿Файл;Кадр;Лист;Опора от левого нижнего угла;Кадр события (с 1)
+guardian-melee-hit.png;40x40;80x160;(20,4);1
+guardian-melee-windup.png;40x40;120x160;(20,4);—
+guardian-walk.png;40x40;160x160;(20,4);—
+knight-melee-hit.png;40x40;80x160;(20,4);1
+knight-melee-windup.png;40x40;120x160;(20,4);—
+knight-walk.png;40x40;160x160;(20,4);—
+rune-archer-shot-release.png;40x40;80x160;(20,4);1
+rune-archer-shot-windup.png;40x40;120x160;(20,4);—
+rune-archer-walk.png;40x40;160x160;(20,4);—
+runner-melee-hit.png;40x40;80x160;(20,4);1
+runner-melee-windup.png;40x40;120x160;(20,4);—
+zombie-melee-hit.png;40x40;80x160;(20,4);1
+zombie-melee-windup.png;40x40;120x160;(20,4);—
+zombie-walk.png;40x40;160x160;(20,4);—
