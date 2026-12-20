@@ -4,27 +4,15 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
 final class RoomCollision {
-    private final Rectangle leftWall;
-    private final Rectangle rightWall;
-    private final Rectangle bottomWall;
-    private final Rectangle[] obstacles;
-    private final float worldHeight;
+    private final RoomGeometry geometry;
 
-    RoomCollision(Rectangle leftWall, Rectangle rightWall, Rectangle bottomWall,
-                  Rectangle upperLeftWall, Rectangle upperRightWall, Rectangle gate, Rectangle[] cover,
-                  float worldHeight) {
-        this.leftWall = leftWall;
-        this.rightWall = rightWall;
-        this.bottomWall = bottomWall;
-        this.worldHeight = worldHeight;
-        Rectangle[] walls = {leftWall, rightWall, bottomWall, upperLeftWall, upperRightWall, gate};
-        obstacles = java.util.Arrays.copyOf(walls, walls.length + cover.length);
-        System.arraycopy(cover, 0, obstacles, walls.length, cover.length);
+    RoomCollision(RoomGeometry geometry) {
+        this.geometry = geometry;
     }
 
     float firstObstacleHit(Room room, float x, float y, float dx, float dy, float padding) {
         float nearest = Float.POSITIVE_INFINITY;
-        for (Rectangle obstacle : obstacles) {
+        for (Rectangle obstacle : geometry.obstacles) {
             if (!room.isSolidObstacle(obstacle)) continue;
             nearest = Math.min(nearest, segmentHitFraction(obstacle, x, y, dx, dy, padding));
         }
@@ -62,7 +50,7 @@ final class RoomCollision {
         float target = clampToRoomX(x + dx, size);
         if (dx == 0f) return target;
 
-        for (Rectangle obstacle : obstacles) {
+        for (Rectangle obstacle : geometry.obstacles) {
             if (!room.isSolidObstacle(obstacle) || y >= obstacle.y + obstacle.height || y + size <= obstacle.y) continue;
             if (dx > 0f && x + size <= obstacle.x) target = Math.min(target, obstacle.x - size);
             if (dx < 0f && x >= obstacle.x + obstacle.width) target = Math.max(target, obstacle.x + obstacle.width);
@@ -74,7 +62,7 @@ final class RoomCollision {
         float target = clampToRoomY(y + dy, size);
         if (dy == 0f) return target;
 
-        for (Rectangle obstacle : obstacles) {
+        for (Rectangle obstacle : geometry.obstacles) {
             if (!room.isSolidObstacle(obstacle) || x >= obstacle.x + obstacle.width || x + size <= obstacle.x) continue;
             if (dy > 0f && y + size <= obstacle.y) target = Math.min(target, obstacle.y - size);
             if (dy < 0f && y >= obstacle.y + obstacle.height) target = Math.max(target, obstacle.y + obstacle.height);
@@ -83,10 +71,12 @@ final class RoomCollision {
     }
 
     float clampToRoomX(float x, float size) {
-        return MathUtils.clamp(x, leftWall.x + leftWall.width, rightWall.x - size);
+        Rectangle left = geometry.leftWall;
+        return MathUtils.clamp(x, left.x + left.width, geometry.rightWall.x - size);
     }
 
     float clampToRoomY(float y, float size) {
-        return MathUtils.clamp(y, bottomWall.y + bottomWall.height, worldHeight - size);
+        Rectangle bottom = geometry.bottomWall;
+        return MathUtils.clamp(y, bottom.y + bottom.height, geometry.worldHeight - size);
     }
 }

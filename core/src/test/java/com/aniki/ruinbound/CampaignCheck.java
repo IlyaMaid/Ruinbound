@@ -1,9 +1,6 @@
 package com.aniki.ruinbound;
 
 import com.badlogic.gdx.math.Vector2;
-import com.aniki.ruinbound.GameSession.Enemy;
-import com.aniki.ruinbound.GameSession.EnemyType;
-import com.aniki.ruinbound.GameSession.EnemyAttackState;
 
 /** Isolated combat scenarios followed by a full playthrough using only FrameCommands. */
 public final class CampaignCheck {
@@ -14,35 +11,53 @@ public final class CampaignCheck {
         new CampaignCheck().checkVolley();
         new CampaignCheck().checkClear();
         new CampaignCheck().checkRecovery();
+        new CampaignCheck().checkMelee(Weapon.SWORD);
+        new CampaignCheck().checkMelee(Weapon.CLEAVER);
+        new CampaignCheck().checkBowHit();
+        new CampaignCheck().checkBlockedShots();
+        new CampaignCheck().checkDash(EnemyType.RUNNER);
+        new CampaignCheck().checkDash(EnemyType.GOLEM);
+        new CampaignCheck().checkDash(EnemyType.GIANT);
+        System.out.println("Combat checks passed");
         new CampaignCheck().play();
     }
 
     private void checkVolley() {
-        Enemy boss = new Enemy(new Campaign.Spawn(EnemyType.CROWN, 288, 263));
-        boss.x = boss.spawnX;
-        boss.y = boss.spawnY;
-        boss.attackState = EnemyAttackState.READY;
-        boss.hp = boss.type.health;
-        game.enemies = new Enemy[] {boss};
-        for (int i = 0; i < 95; i++) tick(0, 0, false, false);
+        placeEnemy(EnemyType.CROWN, 288, 263);
+        int maxShots = 0;
+        for (int i = 0; i < 95; i++) {
+            tick(0, 0, false, false);
+            maxShots = Math.max(maxShots, game.projectiles.size());
+        }
+        require(maxShots == 5, "expected five projectiles in one fan");
         require(game.heroHp == GameSession.HERO_MAX_HP - 1, "one fan must deal one damage");
     }
 
     private void checkClear() {
-        game.enemies[0].hp = 0;
+        game.damageEnemy(game.enemies[0], game.enemies[0].hp);
         Enemy last = game.enemies[1];
         last.hp = 1;
-        game.projectiles.add(new GameSession.Projectile(GameSession.ShotOwner.HERO,
-            GameSession.ProjectileArt.ARROW, last.cx(), last.cy(), 1, 0, 1));
-        game.projectiles.add(new GameSession.Projectile(GameSession.ShotOwner.ENEMY,
-            GameSession.ProjectileArt.ARROW, game.x - 6, game.y + 20, 1, 0, 1));
+        game.projectiles.add(new Projectile(ShotOwner.HERO,
+            ProjectileArt.ARROW, last.cx(), last.cy(), 1, 0, 1));
+        game.projectiles.add(new Projectile(ShotOwner.ENEMY,
+            ProjectileArt.ARROW, game.x - 6, game.y + 20, 1, 0, 1));
         tick(0, 0, false, false);
         require(game.room.isGateOpen() && game.projectiles.isEmpty(), "shots after clear");
         require(game.heroHp == GameSession.HERO_MAX_HP, "damage after clear");
+
+        // With the gate already open, there is no gate transition to trigger bulk removal.
+        Projectile arrow = new Projectile(ShotOwner.HERO, ProjectileArt.ARROW, game.x, game.y, 1, 0, 1);
+        game.projectiles.add(new Projectile(ShotOwner.ENEMY,
+            ProjectileArt.ARROW, game.x - 6, game.y + 20, 1, 0, 1));
+        game.projectiles.add(arrow);
+        tick(0, 0, false, false);
+        require(game.projectiles.size() == 1 && game.projectiles.get(0) == arrow && arrow.x > game.x,
+            "only the hero's arrow should advance after clear");
+        require(game.heroHp == GameSession.HERO_MAX_HP, "damage with open gate");
     }
 
     private void checkRecovery() {
-        game.weaponSlots[0] = GameSession.Weapon.CROSSBOW;
+        game.weaponSlots[0] = Weapon.CROSSBOW;
         input.shotDirection.set(1, 0);
         tick(0, 0, false, false);
         input.shotDirection.setZero();
@@ -57,7 +72,77 @@ public final class CampaignCheck {
         require(game.heroAttack == null, "switch bypassed crossbow recovery");
         for (int i = 0; i < 40; i++) tick(0, 0, false, false);
         require(game.heroAttack != null && !game.heroAttackReleased, "queued shot after recovery");
-        System.out.println("Combat checks passed");
+    }
+
+    private Enemy createEnemy(EnemyType type, int x, int y) {
+        Enemy enemy = new Enemy(new EnemySpawn(type, x, y));
+        enemy.x = x;
+        enemy.y = y;
+        enemy.attackState = EnemyAttackState.READY;
+        enemy.hp = type.health;
+        return enemy;
+    }
+
+    private Enemy placeEnemy(EnemyType type, int x, int y) {
+        Enemy enemy = createEnemy(type, x, y);
+        game.enemies = new Enemy[] {enemy};
+        return enemy;
+    }
+
+    private void checkMelee(Weapon weapon) {
+        Enemy near = createEnemy(EnemyType.STONE_GUARD, 344, 224);
+        Enemy far = createEnemy(EnemyType.STONE_GUARD, 368, 224);
+        game.enemies = new Enemy[] {far, near};
+        game.weaponSlots[0] = weapon;
+        game.facing.set(1, 0);
+        input.swingSword = true;
+        tick(0, 0, false, false);
+        input.swingSword = false;
+        for (int i = 0; i < 12; i++) tick(0, 0, false, false);
+        require(near.hp == near.type.health - weapon.damage, weapon + " nearest target");
+        int farDamage = weapon == Weapon.CLEAVER ? weapon.damage : 0;
+        require(far.hp == far.type.health - farDamage, weapon + " second target");
+        require(game.room.isGateOpen() == (weapon == Weapon.CLEAVER), weapon + " gate after melee");
+    }
+
+    private void checkBowHit() {
+        Enemy target = placeEnemy(EnemyType.STONE_GUARD, 480, 224);
+        input.selectedSlot = 1;
+        input.shotDirection.set(1, 0);
+        tick(0, 0, false, false);
+        input.shotDirection.setZero();
+        for (int i = 0; i < 8; i++) tick(0, 0, false, false);
+        require(game.projectiles.size() == 1, "bow release");
+        for (int i = 0; i < 30; i++) tick(0, 0, false, false);
+        require(target.hp == target.type.health - Weapon.BOW.damage, "arrow damage");
+        require(game.projectiles.isEmpty(), "arrow remained after hit");
+    }
+
+    private void checkBlockedShots() {
+        // In one frame the first two paths cross a crate, the third crosses the left wall.
+        Enemy target = placeEnemy(EnemyType.STONE_GUARD, 500, 288);
+        game.y = 284;
+        game.projectiles.add(new Projectile(ShotOwner.HERO, ProjectileArt.ARROW, 360, 304, 1, 0, 1));
+        game.projectiles.add(new Projectile(ShotOwner.ENEMY, ProjectileArt.ARROW, 500, 304, -1, 0, 1));
+        game.projectiles.add(new Projectile(ShotOwner.HERO, ProjectileArt.ARROW, 100, 240, -1, 0, 1));
+        game.update(input, .5f);
+        require(game.projectiles.isEmpty(), "arrow crossed a wall or cover");
+        require(target.hp == target.type.health && game.heroHp == GameSession.HERO_MAX_HP, "hit through cover");
+    }
+
+    private void checkDash(EnemyType type) {
+        Enemy enemy = placeEnemy(type, 144, type.boss ? 208 : 224);
+        tick(0, 0, false, false);
+        require(enemy.attackState == EnemyAttackState.DASH_WARNING, type + " dash warning");
+        for (int i = 0; i < 60 && enemy.attackState == EnemyAttackState.DASH_WARNING; i++) {
+            tick(0, 0, false, false);
+        }
+        require(enemy.attackState == EnemyAttackState.DASH && enemy.x == enemy.spawnX, type + " dash start");
+        for (int i = 0; i < 30 && enemy.attackState == EnemyAttackState.DASH; i++) {
+            tick(0, 0, false, false);
+        }
+        require(enemy.attackState == EnemyAttackState.RECOVERY && enemy.x > enemy.spawnX, type + " dash end");
+        require(game.heroHp == GameSession.HERO_MAX_HP - 1, type + " dash damage");
     }
 
     private void tick(float dx, float dy, boolean attack, boolean use) {
@@ -133,12 +218,21 @@ public final class CampaignCheck {
         tick(dx, dy, true, false);
     }
 
+    private boolean gateBlocksExit() {
+        return game.collision.firstObstacleHit(game.room, game.map.exitX, game.geometry.gate.y - 1,
+            0, game.geometry.gate.height + 2, 0) <= 1;
+    }
+
     private void play() {
         input.selectedSlot = 1;
         for (int n = 1; n <= GameSession.ROOM_COUNT; n++) {
+            require(game.map.id == n && game.roomNumber == n, "room order");
+            require(game.x == game.map.startX && game.y == game.map.startY, "hero spawn");
             require(!game.room.isGateOpen() && !game.room.hasChest(), "bad initial state");
+            require(gateBlocksExit(), "closed gate does not block exit");
             for (int f = 0; !game.room.isGateOpen() && f < 2400; f++) fight(n, f);
             require(game.room.isGateOpen(), "timed out");
+            require(!gateBlocksExit(), "open gate still blocks exit");
             for (Enemy e : game.enemies) require(e.hp == 0, "premature clear");
             System.out.println(game.map.region + " " + n + " cleared, HP " + game.heroHp);
             if (n == GameSession.ROOM_COUNT) break;
@@ -155,9 +249,9 @@ public final class CampaignCheck {
                 input.selectedSlot = 1;
                 walk(cx, cy);
             }
-            walk(game.map.exitX, game.gate.y - 20);
+            walk(game.map.exitX, game.geometry.gate.y - 20);
             int hp = game.heroHp;
-            GameSession.Weapon[] weapons = game.weaponSlots.clone();
+            Weapon[] weapons = game.weaponSlots.clone();
             tick(0, 0, false, true);
             require(game.roomNumber == n+1 && game.heroHp == hp, "exit");
             require(java.util.Arrays.equals(weapons, game.weaponSlots), "weapons lost");
@@ -169,4 +263,3 @@ public final class CampaignCheck {
         require(!game.roomCompleted && game.roomNumber == 1 && game.heroHp == GameSession.HERO_MAX_HP, "restart");
     }
 }
-

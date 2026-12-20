@@ -5,15 +5,12 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
-import com.aniki.ruinbound.GameSession.Enemy;
-import com.aniki.ruinbound.GameSession.EnemyAttackState;
-import com.aniki.ruinbound.GameSession.EnemyType;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 
-import static com.aniki.ruinbound.GameSession.EnemyAttackState.*;
+import static com.aniki.ruinbound.EnemyAttackState.*;
 
 final class EnemyRenderer {
     private static final float ACTIVE_DURATION = 0.16f;

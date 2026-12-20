@@ -16,7 +16,7 @@ public class Ruinbound extends ApplicationAdapter {
     @Override
     public void create() {
         session = new GameSession();
-        renderer = new GameRenderer(session);
+        renderer = new GameRenderer();
         if (Gdx.app.getType() == Application.ApplicationType.Android) {
             touchControls = new TouchControls();
             Gdx.input.setInputProcessor(touchControls);
