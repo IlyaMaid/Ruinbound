@@ -17,9 +17,9 @@ final class WeaponRenderer {
     private final SpriteBatch batch;
     private final Texture arrow;
 
-    WeaponRenderer(SpriteBatch batch, Texture arrow) {
+    WeaponRenderer(SpriteBatch batch, AssetLoader assets) {
         this.batch = batch;
-        this.arrow = arrow;
+        arrow = assets.texture("hero-arrow.png");
     }
 
     void drawHeld(Texture texture, boolean ranged, boolean heavy, int direction, Vector2 grip,

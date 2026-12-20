@@ -1,21 +1,18 @@
 package com.aniki.ruinbound;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.List;
 
 import static com.aniki.ruinbound.EnemyAttackState.*;
 
 final class EnemyRenderer {
     private static final float ACTIVE_DURATION = 0.16f;
     private static final int FEET_PADDING = 4;
-    private final List<Texture> textures = new ArrayList<>();
+    private final AssetLoader assets;
     private final EnumMap<EnemyType, Motion> motions = new EnumMap<>(EnemyType.class);
 
     private static final class AttackFrames {
@@ -39,7 +36,8 @@ final class EnemyRenderer {
         }
     }
 
-    EnemyRenderer() {
+    EnemyRenderer(AssetLoader assets) {
+        this.assets = assets;
         addMob(EnemyType.STONE_GUARD, "guardian-idle.png", "guardian");
         addMob(EnemyType.RUNE_ARCHER, "enemies/rune-archer-idle.png", "rune-archer");
         addMob(EnemyType.ZOMBIE, "enemies/zombie-idle.png", "zombie");
@@ -68,14 +66,14 @@ final class EnemyRenderer {
     }
 
     private void addMob(EnemyType type, String idleFile, String walkName) {
-        Texture idle = load(idleFile);
+        Texture idle = assets.texture(idleFile);
         TextureRegion[] idleFrames = TextureRegion.split(idle, idle.getWidth() / HeroPose.DIRECTION_COUNT,
             idle.getHeight())[0];
         motions.put(type, new Motion(idleFrames, loadFrames("enemies/" + walkName + "-walk", 40)));
     }
 
     private void addBoss(EnemyType type) {
-        TextureRegion idle = new TextureRegion(load("boss/" + type.name() + ".png"));
+        TextureRegion idle = assets.region("boss/" + type.name() + ".png");
         motions.put(type, new Motion(new TextureRegion[] {idle}, null));
     }
 
@@ -86,14 +84,7 @@ final class EnemyRenderer {
     }
 
     private TextureRegion[][] loadFrames(String stem, int size) {
-        return TextureRegion.split(load(stem + ".png"), size, size);
-    }
-
-    private Texture load(String file) {
-        Texture texture = new Texture(Gdx.files.internal(file));
-        texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        textures.add(texture);
-        return texture;
+        return assets.frames(stem + ".png", size, size);
     }
 
     void draw(SpriteBatch batch, Enemy enemy) {
@@ -130,9 +121,5 @@ final class EnemyRenderer {
 
     private TextureRegion timedFrame(TextureRegion[] frames, float progress) {
         return frames[MathUtils.clamp((int) (progress * frames.length), 0, frames.length - 1)];
-    }
-
-    void dispose() {
-        for (Texture texture : textures) texture.dispose();
     }
 }

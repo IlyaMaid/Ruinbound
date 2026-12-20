@@ -35,12 +35,6 @@ final class GameRenderer {
             this.floor = floor;
             this.slot = slot;
         }
-
-        void dispose() {
-            held.dispose();
-            floor.dispose();
-            slot.dispose();
-        }
     }
 
     private final EnumMap<Weapon, WeaponArt> weaponArt = new EnumMap<>(Weapon.class);
@@ -56,51 +50,42 @@ final class GameRenderer {
     private final Texture chestOpenTexture;
     private final TextureRegion[] heroIdle;
     private final TextureRegion[][] heroWalk;
-    private final Texture heroArrow;
     private final Texture magicOrb;
     private final EnemyRenderer enemyRenderer;
     private final Texture column;
     private final BitmapFont hudFont;
     private final ShapeRenderer shapes;
 
-    GameRenderer() {
+    GameRenderer(AssetLoader assets) {
         roomBatch = new SpriteBatch();
-        roomTiles = new RoomTiles();
-        gateClosedTexture = loadPixelTexture("gate-closed.png");
-        gateOpenTexture = loadPixelTexture("gate-open.png");
-        crateTexture = loadPixelTexture("cover-crate.png");
-        chestClosedTexture = loadPixelTexture("chest-closed.png");
-        chestOpenTexture = loadPixelTexture("chest-open.png");
-        heroIdle = loadIdleFrames("hero-idle.png");
-        heroWalk = TextureRegion.split(loadPixelTexture("hero-walk.png"),
+        roomTiles = new RoomTiles(assets);
+        gateClosedTexture = assets.texture("gate-closed.png");
+        gateOpenTexture = assets.texture("gate-open.png");
+        crateTexture = assets.texture("cover-crate.png");
+        chestClosedTexture = assets.texture("chest-closed.png");
+        chestOpenTexture = assets.texture("chest-open.png");
+        heroIdle = idleFrames(assets.texture("hero-idle.png"));
+        heroWalk = assets.frames("hero-walk.png",
             heroIdle[0].getRegionWidth(), heroIdle[0].getRegionHeight());
-        heroArrow = loadPixelTexture("hero-arrow.png");
-        magicOrb = loadPixelTexture("fx/mage-orb.png");
-        enemyRenderer = new EnemyRenderer();
-        column = loadPixelTexture("column.png");
-        loadWeaponArt();
-        hudFont = HudFont.load();
+        magicOrb = assets.texture("fx/mage-orb.png");
+        enemyRenderer = new EnemyRenderer(assets);
+        column = assets.texture("column.png");
+        loadWeaponArt(assets);
+        hudFont = assets.hudFont();
         shapes = new ShapeRenderer();
-        weaponRenderer = new WeaponRenderer(roomBatch, heroArrow);
+        weaponRenderer = new WeaponRenderer(roomBatch, assets);
         hudRenderer = new HudRenderer(roomBatch, shapes, hudFont);
     }
 
-    private Texture loadPixelTexture(String fileName) {
-        Texture texture = new Texture(Gdx.files.internal(fileName));
-        texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        return texture;
-    }
-
-    private void loadWeaponArt() {
+    private void loadWeaponArt(AssetLoader assets) {
         for (Weapon weapon : Weapon.values()) {
             String name = weapon.spriteName;
-            weaponArt.put(weapon, new WeaponArt(loadPixelTexture(name + "-held.png"),
-                loadPixelTexture(name + "-floor.png"), loadPixelTexture(name + "-slot.png")));
+            weaponArt.put(weapon, new WeaponArt(assets.texture(name + "-held.png"),
+                assets.texture(name + "-floor.png"), assets.texture(name + "-slot.png")));
         }
     }
 
-    private TextureRegion[] loadIdleFrames(String fileName) {
-        Texture sheet = loadPixelTexture(fileName);
+    private TextureRegion[] idleFrames(Texture sheet) {
         return TextureRegion.split(sheet, sheet.getWidth() / HeroPose.DIRECTION_COUNT, sheet.getHeight())[0];
     }
 
@@ -394,20 +379,6 @@ final class GameRenderer {
 
     void dispose() {
         roomBatch.dispose();
-        roomTiles.dispose();
-        gateClosedTexture.dispose();
-        gateOpenTexture.dispose();
-        crateTexture.dispose();
-        chestClosedTexture.dispose();
-        chestOpenTexture.dispose();
-        heroIdle[0].getTexture().dispose();
-        heroWalk[0][0].getTexture().dispose();
-        heroArrow.dispose();
-        magicOrb.dispose();
-        enemyRenderer.dispose();
-        column.dispose();
-        for (WeaponArt art : weaponArt.values()) art.dispose();
-        hudFont.dispose();
         shapes.dispose();
     }
 }

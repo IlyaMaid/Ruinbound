@@ -1,6 +1,5 @@
 package com.aniki.ruinbound;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
@@ -19,12 +18,10 @@ final class RuinsVegetation {
 
     private final EnumMap<Art, Texture> textures = new EnumMap<>(Art.class);
 
-    RuinsVegetation() {
+    RuinsVegetation(AssetLoader assets) {
         for (Art art : Art.values()) {
             String name = art.name().toLowerCase(Locale.ROOT).replace('_', '-');
-            Texture texture = new Texture(Gdx.files.internal("forest/" + name + ".png"));
-            texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-            textures.put(art, texture);
+            textures.put(art, assets.texture("forest/" + name + ".png"));
         }
     }
 
@@ -65,9 +62,5 @@ final class RuinsVegetation {
 
     private void draw(SpriteBatch batch, Art art, float x, float y) {
         batch.draw(textures.get(art), x, y, TILE, TILE);
-    }
-
-    void dispose() {
-        for (Texture texture : textures.values()) texture.dispose();
     }
 }

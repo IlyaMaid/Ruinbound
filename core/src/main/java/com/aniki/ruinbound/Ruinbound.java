@@ -10,15 +10,17 @@ public class Ruinbound extends ApplicationAdapter {
     private final DesktopInput desktopInput = new DesktopInput();
     private final FitViewport viewport = new FitViewport(GameSession.WORLD_WIDTH, GameSession.WORLD_HEIGHT);
     private GameSession session;
+    private AssetLoader assets;
     private GameRenderer renderer;
     private TouchControls touchControls;
 
     @Override
     public void create() {
         session = new GameSession();
-        renderer = new GameRenderer();
+        assets = new AssetLoader();
+        renderer = new GameRenderer(assets);
         if (Gdx.app.getType() == Application.ApplicationType.Android) {
-            touchControls = new TouchControls();
+            touchControls = new TouchControls(assets);
             Gdx.input.setInputProcessor(touchControls);
         }
         resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -57,7 +59,15 @@ public class Ruinbound extends ApplicationAdapter {
         if (touchControls != null) {
             Gdx.input.setInputProcessor(null);
             touchControls.dispose();
+            touchControls = null;
         }
-        renderer.dispose();
+        if (renderer != null) {
+            renderer.dispose();
+            renderer = null;
+        }
+        if (assets != null) {
+            assets.dispose();
+            assets = null;
+        }
     }
 }

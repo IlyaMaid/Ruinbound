@@ -24,11 +24,10 @@ final class TouchControls extends InputAdapter implements Disposable {
 
     private final java.util.EnumMap<Art, Texture> textures = new java.util.EnumMap<>(Art.class);
 
-    TouchControls() {
+    TouchControls(AssetLoader assets) {
+        font = assets.hudFont();
         for (Art art : Art.values()) {
-            Texture texture = new Texture("ui/"+art.name()+".png");
-            texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-            textures.put(art,texture);
+            textures.put(art, assets.texture("ui/" + art.name() + ".png"));
         }
     }
 
@@ -42,7 +41,7 @@ final class TouchControls extends InputAdapter implements Disposable {
     private final Rectangle health = new Rectangle();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final SpriteBatch batch = new SpriteBatch();
-    private final BitmapFont font = HudFont.load();
+    private final BitmapFont font;
     private int movePointer = -1, attackPointer = -1, selected = -1;
     private boolean pressed, interact, togglePause, retry, paused, finished;
     private GameSession.Interaction action;
@@ -248,8 +247,6 @@ final class TouchControls extends InputAdapter implements Disposable {
     }
 
     @Override public void dispose() {
-        for (Texture texture : textures.values()) texture.dispose();
-        font.dispose();
         batch.dispose();
         shapes.dispose();
     }

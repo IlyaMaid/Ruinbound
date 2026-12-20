@@ -1,6 +1,5 @@
 package com.aniki.ruinbound;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
@@ -20,14 +19,13 @@ final class RoomTiles {
     }
 
     private final EnumMap<Tile, Texture> textures = new EnumMap<>(Tile.class);
-    private final RuinsVegetation vegetation = new RuinsVegetation();
+    private final RuinsVegetation vegetation;
 
-    RoomTiles() {
+    RoomTiles(AssetLoader assets) {
+        vegetation = new RuinsVegetation(assets);
         for (Tile tile : Tile.values()) {
             String name = tile.name().toLowerCase(Locale.ROOT);
-            Texture texture = new Texture(Gdx.files.internal("tiles/" + name + ".png"));
-            texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-            textures.put(tile, texture);
+            textures.put(tile, assets.texture("tiles/" + name + ".png"));
         }
     }
 
@@ -146,10 +144,5 @@ final class RoomTiles {
         int sourceX = flipX ? texture.getWidth() - sourceWidth : 0;
         int sourceY = flipY ? 0 : texture.getHeight() - sourceHeight;
         batch.draw(texture, x, y, width, height, sourceX, sourceY, sourceWidth, sourceHeight, flipX, flipY);
-    }
-
-    void dispose() {
-        vegetation.dispose();
-        for (Texture texture : textures.values()) texture.dispose();
     }
 }
