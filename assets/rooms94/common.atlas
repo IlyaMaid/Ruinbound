@@ -1,0 +1,25 @@
+common.png
+size: 128, 102
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+chest
+  bounds: 0, 0, 24, 34
+opened
+  bounds: 26, 0, 24, 34
+crate
+  bounds: 52, 0, 24, 32
+edge
+  bounds: 78, 0, 32, 32
+west
+  bounds: 0, 36, 32, 32
+east
+  bounds: 34, 36, 32, 32
+crack0
+  bounds: 68, 36, 32, 32
+crack1
+  bounds: 0, 70, 32, 32
+crack2
+  bounds: 34, 70, 32, 32
+shadow
+  bounds: 68, 70, 24, 8

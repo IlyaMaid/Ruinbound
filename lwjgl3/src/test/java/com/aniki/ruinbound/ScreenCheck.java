@@ -21,6 +21,11 @@ public final class ScreenCheck extends Ruinbound {
         new Lwjgl3Application(new ScreenCheck(), config);
     }
 
+    @Override public void create() {
+        RoomScreenCheck.run();
+        super.create();
+    }
+
     @Override public void render() {
         // A second frame here means the Exit button did not shut down the application.
         require(!completed, "exit did not stop rendering");

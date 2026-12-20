@@ -15,6 +15,7 @@ final class WorldRenderer {
     private final HeroRenderer hero;
     private final EnemyRenderer enemies;
     private final EffectsRenderer effects;
+    private int[] order = new int[0];
 
     WorldRenderer(RenderContext context, AssetLoader assets, WeaponRenderer weapons) {
         this.context = context;
@@ -34,15 +35,43 @@ final class WorldRenderer {
         return hero.playingDeath() || enemies.playingFinalDeath();
     }
 
+    private float feet(GameSession game, int index) {
+        return index == game.enemies.length ? game.y : enemies.at(index).feetY;
+    }
+
+    private void drawActors(GameSession game, float delta) {
+        // Sort spawn indices plus the hero, leaving simulation order untouched.
+        int n = game.enemies.length;
+        if (order.length != n + 1) order = new int[n + 1];
+        int count = 0;
+        for (int i = 0; i <= n; i++) {
+            if (i < n && enemies.at(i) == null) continue;
+            int j = count++;
+            while (j > 0 && feet(game, order[j - 1]) < feet(game, i)) {
+                order[j] = order[j - 1];
+                j--;
+            }
+            order[j] = i;
+        }
+        for (int i = 0; i < count; i++) {
+            int index = order[i];
+            room.drawBehind(game, feet(game, index));
+            if (index == n) hero.draw(game, delta);
+            else enemies.draw(context.batch, enemies.at(index));
+        }
+        room.drawBehind(game, Float.NEGATIVE_INFINITY);
+    }
+
     void draw(GameSession game, Matrix4 screen, boolean mobile, boolean finished, float delta) {
         enemies.update(game, delta);
+        room.prepare(game);
         updateCamera(game, screen);
         SpriteBatch batch = context.batch;
         batch.begin();
         room.drawBackground(game);
         batch.end();
 
-        // Cover and loot occlude the sword trail, but stay behind attack warnings.
+        // The sword trail stays on the floor underneath actors and cover.
         if (!finished && game.attackTime > 0f) {
             context.beginShapes();
             effects.drawSwordTrail(game);
@@ -50,7 +79,7 @@ final class WorldRenderer {
         }
 
         batch.begin();
-        room.drawObjects(game);
+        room.drawLoot(game);
         batch.end();
 
         if (!finished) {
@@ -60,8 +89,7 @@ final class WorldRenderer {
         }
 
         batch.begin();
-        enemies.drawAll(batch);
-        hero.draw(game, delta);
+        drawActors(game, delta);
         effects.drawProjectiles(game.projectiles, enemies);
         if (!finished) room.drawLootLabels(game, mobile);
         batch.end();

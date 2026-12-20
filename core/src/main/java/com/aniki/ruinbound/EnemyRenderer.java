@@ -54,10 +54,12 @@ final class EnemyRenderer {
         return finalFall;
     }
 
-    void drawAll(SpriteBatch batch) {
-        for (EnemyAnimation animation : animations) {
-            if (animation != null) art.draw(batch, animation);
-        }
+    EnemyAnimation at(int spawn) {
+        return animations[spawn];
+    }
+
+    void draw(SpriteBatch batch, EnemyAnimation animation) {
+        art.draw(batch, animation);
     }
 
     void drawShot(SpriteBatch batch, Projectile shot) {

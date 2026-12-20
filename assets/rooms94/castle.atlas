@@ -1,0 +1,123 @@
+castle.png
+size: 384, 266
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+light
+  bounds: 0, 0, 96, 96
+pillar
+  bounds: 98, 0, 24, 56
+brazier
+  bounds: 124, 0, 28, 52
+niche
+  bounds: 154, 0, 32, 50
+books
+  bounds: 188, 0, 36, 50
+torch
+  bounds: 226, 0, 12, 44
+rack
+  bounds: 240, 0, 44, 38
+banner
+  bounds: 286, 0, 28, 36
+slab0
+  bounds: 316, 0, 32, 32
+slab1
+  bounds: 350, 0, 32, 32
+slab2
+  bounds: 0, 98, 32, 32
+slab3
+  bounds: 34, 98, 32, 32
+slab4
+  bounds: 68, 98, 32, 32
+slab5
+  bounds: 102, 98, 32, 32
+slab6
+  bounds: 136, 98, 32, 32
+slab7
+  bounds: 170, 98, 32, 32
+slab8
+  bounds: 204, 98, 32, 32
+slab9
+  bounds: 238, 98, 32, 32
+slab10
+  bounds: 272, 98, 32, 32
+slab11
+  bounds: 306, 98, 32, 32
+slab12
+  bounds: 340, 98, 32, 32
+slab13
+  bounds: 0, 132, 32, 32
+slab14
+  bounds: 34, 132, 32, 32
+slab15
+  bounds: 68, 132, 32, 32
+slab16
+  bounds: 102, 132, 32, 32
+slab17
+  bounds: 136, 132, 32, 32
+slab18
+  bounds: 170, 132, 32, 32
+slab19
+  bounds: 204, 132, 32, 32
+slab20
+  bounds: 238, 132, 32, 32
+slab21
+  bounds: 272, 132, 32, 32
+slab22
+  bounds: 306, 132, 32, 32
+slab23
+  bounds: 340, 132, 32, 32
+slab24
+  bounds: 0, 166, 32, 32
+slab25
+  bounds: 34, 166, 32, 32
+slab26
+  bounds: 68, 166, 32, 32
+slab27
+  bounds: 102, 166, 32, 32
+slab28
+  bounds: 136, 166, 32, 32
+slab29
+  bounds: 170, 166, 32, 32
+slab30
+  bounds: 204, 166, 32, 32
+slab31
+  bounds: 238, 166, 32, 32
+face_lower_mid
+  bounds: 272, 166, 32, 32
+face_upper_mossy
+  bounds: 306, 166, 32, 32
+face_upper_mid
+  bounds: 340, 166, 32, 32
+top_m017_ew
+  bounds: 0, 200, 32, 32
+top_m068_ns
+  bounds: 34, 200, 32, 32
+top_m020_nw_notch-se
+  bounds: 68, 200, 32, 32
+top_m080_ne_notch-sw
+  bounds: 102, 200, 32, 32
+top_m005_sw_notch-ne
+  bounds: 136, 200, 32, 32
+top_m065_es_notch-nw
+  bounds: 170, 200, 32, 32
+gate
+  bounds: 204, 200, 48, 32
+passage
+  bounds: 254, 200, 48, 32
+pilaster
+  bounds: 304, 200, 24, 32
+rug0
+  bounds: 330, 200, 32, 32
+rug1
+  bounds: 0, 234, 32, 32
+rug2
+  bounds: 34, 234, 32, 32
+rug3
+  bounds: 68, 234, 32, 32
+crest
+  bounds: 102, 234, 48, 32
+socket
+  bounds: 152, 234, 26, 26
+shield
+  bounds: 180, 234, 24, 22

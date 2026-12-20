@@ -144,6 +144,14 @@ loot-labels.png
 reinforced-bow-floor.png
 reinforced-bow-held.png
 reinforced-bow-slot.png
+rooms94/castle.atlas
+rooms94/castle.png
+rooms94/common.atlas
+rooms94/common.png
+rooms94/crypt.atlas
+rooms94/crypt.png
+rooms94/forest.atlas
+rooms94/forest.png
 sabre-floor.png
 sabre-held.png
 sabre-slot.png

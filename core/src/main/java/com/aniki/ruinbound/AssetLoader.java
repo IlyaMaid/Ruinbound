@@ -39,6 +39,11 @@ final class AssetLoader implements Disposable {
         manager.unload(path);
     }
 
+    void unloadAtlas(String path) {
+        // The manager also releases the atlas page when its last reference is gone.
+        manager.unload(path);
+    }
+
     TextureRegion region(String path) {
         return new TextureRegion(texture(path));
     }

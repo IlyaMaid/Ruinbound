@@ -1,0 +1,115 @@
+crypt.png
+size: 384, 302
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+seal
+  bounds: 0, 0, 128, 128
+light
+  bounds: 130, 0, 96, 96
+pillar
+  bounds: 228, 0, 24, 56
+brazier
+  bounds: 254, 0, 28, 52
+niche
+  bounds: 284, 0, 32, 50
+sarcophagus
+  bounds: 318, 0, 32, 48
+altar
+  bounds: 0, 130, 44, 36
+slab0
+  bounds: 46, 130, 32, 32
+slab1
+  bounds: 80, 130, 32, 32
+slab2
+  bounds: 114, 130, 32, 32
+slab3
+  bounds: 148, 130, 32, 32
+slab4
+  bounds: 182, 130, 32, 32
+slab5
+  bounds: 216, 130, 32, 32
+slab6
+  bounds: 250, 130, 32, 32
+slab7
+  bounds: 284, 130, 32, 32
+slab8
+  bounds: 318, 130, 32, 32
+slab9
+  bounds: 352, 130, 32, 32
+slab10
+  bounds: 0, 168, 32, 32
+slab11
+  bounds: 34, 168, 32, 32
+slab12
+  bounds: 68, 168, 32, 32
+slab13
+  bounds: 102, 168, 32, 32
+slab14
+  bounds: 136, 168, 32, 32
+slab15
+  bounds: 170, 168, 32, 32
+slab16
+  bounds: 204, 168, 32, 32
+slab17
+  bounds: 238, 168, 32, 32
+slab18
+  bounds: 272, 168, 32, 32
+slab19
+  bounds: 306, 168, 32, 32
+slab20
+  bounds: 340, 168, 32, 32
+slab21
+  bounds: 0, 202, 32, 32
+slab22
+  bounds: 34, 202, 32, 32
+slab23
+  bounds: 68, 202, 32, 32
+slab24
+  bounds: 102, 202, 32, 32
+slab25
+  bounds: 136, 202, 32, 32
+slab26
+  bounds: 170, 202, 32, 32
+slab27
+  bounds: 204, 202, 32, 32
+slab28
+  bounds: 238, 202, 32, 32
+slab29
+  bounds: 272, 202, 32, 32
+slab30
+  bounds: 306, 202, 32, 32
+slab31
+  bounds: 340, 202, 32, 32
+face_lower_mid
+  bounds: 0, 236, 32, 32
+face_upper_mossy
+  bounds: 34, 236, 32, 32
+face_upper_mid
+  bounds: 68, 236, 32, 32
+top_m017_ew
+  bounds: 102, 236, 32, 32
+top_m068_ns
+  bounds: 136, 236, 32, 32
+top_m020_nw_notch-se
+  bounds: 170, 236, 32, 32
+top_m080_ne_notch-sw
+  bounds: 204, 236, 32, 32
+top_m005_sw_notch-ne
+  bounds: 238, 236, 32, 32
+top_m065_es_notch-nw
+  bounds: 272, 236, 32, 32
+gate
+  bounds: 306, 236, 48, 32
+passage
+  bounds: 0, 270, 48, 32
+pilaster
+  bounds: 50, 270, 24, 32
+blight
+  bounds: 76, 270, 32, 32
+stone
+  bounds: 110, 270, 22, 28
+socket
+  bounds: 134, 270, 26, 26
+bones
+  bounds: 162, 270, 36, 20
