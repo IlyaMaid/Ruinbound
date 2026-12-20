@@ -21,21 +21,8 @@ final class RoomTiles {
 
     private final EnumMap<Tile, Texture> textures = new EnumMap<>(Tile.class);
     private final RuinsVegetation vegetation = new RuinsVegetation();
-    private final Rectangle leftWall;
-    private final Rectangle rightWall;
-    private final Rectangle bottomWall;
-    private final Rectangle upperLeftWall;
-    private final Rectangle upperRightWall;
-    private final Rectangle gate;
 
-    RoomTiles(Rectangle leftWall, Rectangle rightWall, Rectangle bottomWall,
-              Rectangle upperLeftWall, Rectangle upperRightWall, Rectangle gate) {
-        this.leftWall = leftWall;
-        this.rightWall = rightWall;
-        this.bottomWall = bottomWall;
-        this.upperLeftWall = upperLeftWall;
-        this.upperRightWall = upperRightWall;
-        this.gate = gate;
+    RoomTiles() {
         for (Tile tile : Tile.values()) {
             String name = tile.name().toLowerCase(Locale.ROOT);
             Texture texture = new Texture(Gdx.files.internal("tiles/" + name + ".png"));
@@ -44,22 +31,27 @@ final class RoomTiles {
         }
     }
 
-    void draw(SpriteBatch batch, boolean ruins) {
-        drawFloor(batch, ruins);
+    void draw(SpriteBatch batch, RoomGeometry geometry, RoomDefinition.Region region) {
+        boolean ruins = region == RoomDefinition.Region.RUINS;
+        if (region == RoomDefinition.Region.CRYPT) batch.setColor(.57f, .76f, .67f, 1);
+        if (region == RoomDefinition.Region.CASTLE) batch.setColor(.74f, .72f, .91f, 1);
+        drawFloor(batch, geometry, ruins);
+        Rectangle gate = geometry.gate;
         Texture plain = textures.get(Tile.FLOOR_PLAIN);
         int step = plain.getWidth() * TILE_SCALE;
         for (float x = gate.x; x < gate.x + gate.width; x += step) {
             drawPart(batch, plain, x, gate.y, Math.min(step, gate.x + gate.width - x),
                 gate.height + 8f * TILE_SCALE, false, false);
         }
-        drawWalls(batch, ruins);
+        drawWalls(batch, geometry, ruins);
+        batch.setColor(1, 1, 1, 1);
     }
 
-    private void drawFloor(SpriteBatch batch, boolean ruins) {
-        float left = leftWall.x + leftWall.width;
-        float right = rightWall.x;
-        float bottom = bottomWall.y + bottomWall.height;
-        float top = gate.y;
+    private void drawFloor(SpriteBatch batch, RoomGeometry geometry, boolean ruins) {
+        float left = geometry.leftWall.x + geometry.leftWall.width;
+        float right = geometry.rightWall.x;
+        float bottom = geometry.bottomWall.y + geometry.bottomWall.height;
+        float top = geometry.gate.y;
         Texture plain = textures.get(Tile.FLOOR_PLAIN);
         int step = plain.getWidth() * TILE_SCALE;
         int columns = (int) Math.ceil((right - left) / step);
@@ -83,9 +75,13 @@ final class RoomTiles {
         if (ruins) vegetation.drawFloorEdges(batch, left, right, bottom, top);
     }
 
-    private void drawWalls(SpriteBatch batch, boolean ruins) {
+    private void drawWalls(SpriteBatch batch, RoomGeometry geometry, boolean ruins) {
+        Rectangle gate = geometry.gate;
+        Rectangle rightWall = geometry.rightWall;
+        Rectangle bottomWall = geometry.bottomWall;
+        Rectangle upperRightWall = geometry.upperRightWall;
         int sectionWidth = textures.get(Tile.WALL_NORTH_PLAIN).getWidth() * TILE_SCALE;
-        float westX = leftWall.x;
+        float westX = geometry.leftWall.x;
         float eastX = rightWall.x + rightWall.width - sectionWidth;
         // The tall faces overhang the collision rectangles to show their depth.
         float northY = gate.y + gate.height + 4f * TILE_SCALE
@@ -93,7 +89,7 @@ final class RoomTiles {
         float southY = bottomWall.y - 8f * TILE_SCALE;
         float westEndX = gate.x - sectionWidth;
         float eastEndX = gate.x + gate.width;
-        float westRunStart = Math.max(upperLeftWall.x, westX + sectionWidth);
+        float westRunStart = Math.max(geometry.upperLeftWall.x, westX + sectionWidth);
         float eastRunEnd = Math.min(upperRightWall.x + upperRightWall.width, eastX);
         float sideBottom = bottomWall.y + bottomWall.height + 8f * TILE_SCALE;
         float sideTop = gate.y - 8f * TILE_SCALE;

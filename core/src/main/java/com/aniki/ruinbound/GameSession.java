@@ -11,9 +11,6 @@ final class GameSession {
     static final float WORLD_WIDTH = 640f;
     static final float WORLD_HEIGHT = 480f;
     static final int ROOM_COUNT = Campaign.ROOMS.length;
-    private static final float ROOM_MARGIN = 48f;
-    private static final float WALL_THICKNESS = 16f;
-    private static final float GATE_WIDTH = 72f;
     static final int HERO_MAX_HP = 3;
     private static final float WALK_FRAME_TIME = 0.10f;
     private static final float INTERACTION_RADIUS = 60f;
@@ -27,13 +24,8 @@ final class GameSession {
     private final EnemyAI enemyAI = new EnemyAI();
     private final ProjectileSystem projectileSystem = new ProjectileSystem();
 
-    Campaign.Map map;
-    final Rectangle leftWall = new Rectangle();
-    final Rectangle rightWall = new Rectangle();
-    final Rectangle bottomWall = new Rectangle();
-    final Rectangle gate = new Rectangle();
-    final Rectangle upperLeftWall = new Rectangle();
-    final Rectangle upperRightWall = new Rectangle();
+    RoomDefinition map;
+    RoomGeometry geometry;
     Room room;
     RoomCollision collision;
     int roomNumber;
@@ -78,23 +70,14 @@ final class GameSession {
     private void enterRoom(int number) {
         roomNumber = number;
         map = Campaign.ROOMS[number - 1];
-        float m = ROOM_MARGIN, t = WALL_THICKNESS;
-        Rectangle floor = new Rectangle(m, m, map.width - 2*m, map.height - 2*m);
-        leftWall.set(m, m, t, floor.height);
-        rightWall.set(map.width - m - t, m, t, floor.height);
-        bottomWall.set(m+t, m, floor.width - 2*t, t);
-        gate.set(map.exitX - GATE_WIDTH/2, map.height - m - t, GATE_WIDTH, t);
-        upperLeftWall.set(m+t, gate.y, gate.x - m - t, t);
-        float end = gate.x + gate.width;
-        upperRightWall.set(end, gate.y, rightWall.x - end, t);
-        room = new Room(floor, gate, map.reward != null);
-        collision = new RoomCollision(leftWall, rightWall, bottomWall, upperLeftWall, upperRightWall,
-            gate, map.cover, map.height);
+        geometry = new RoomGeometry(map);
+        room = new Room(geometry.floor, geometry.gate, map.reward != null);
+        collision = new RoomCollision(geometry);
         x = map.startX;
         y = map.startY;
         enemies = new Enemy[map.spawns.length];
         for (int i = 0; i < enemies.length; i++) {
-            Campaign.Spawn spawn = map.spawns[i];
+            EnemySpawn spawn = map.spawns[i];
             Enemy enemy = enemies[i] = new Enemy(spawn);
             enemy.x = collision.clampToRoomX(enemy.spawnX, enemy.size);
             enemy.y = collision.clampToRoomY(enemy.spawnY, enemy.size);
@@ -159,6 +142,7 @@ final class GameSession {
     }
 
     boolean nearExit() {
+        Rectangle gate = geometry.gate;
         return room.isGateOpen() && Math.abs(x + SQUARE_SIZE/2 - map.exitX) <= gate.width/2
             && y + SQUARE_SIZE >= gate.y - 28;
     }
@@ -174,6 +158,7 @@ final class GameSession {
     }
 
     private boolean crossedExit(float previousY) {
+        Rectangle gate = geometry.gate;
         float thresholdY = gate.y + gate.height;
         return room.isGateOpen() && previousY < thresholdY && y >= thresholdY
             && x >= gate.x && x + SQUARE_SIZE <= gate.x + gate.width;

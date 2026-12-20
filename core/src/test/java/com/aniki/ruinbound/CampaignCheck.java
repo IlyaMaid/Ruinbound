@@ -75,7 +75,7 @@ public final class CampaignCheck {
     }
 
     private Enemy createEnemy(EnemyType type, int x, int y) {
-        Enemy enemy = new Enemy(new Campaign.Spawn(type, x, y));
+        Enemy enemy = new Enemy(new EnemySpawn(type, x, y));
         enemy.x = x;
         enemy.y = y;
         enemy.attackState = EnemyAttackState.READY;
@@ -218,12 +218,21 @@ public final class CampaignCheck {
         tick(dx, dy, true, false);
     }
 
+    private boolean gateBlocksExit() {
+        return game.collision.firstObstacleHit(game.room, game.map.exitX, game.geometry.gate.y - 1,
+            0, game.geometry.gate.height + 2, 0) <= 1;
+    }
+
     private void play() {
         input.selectedSlot = 1;
         for (int n = 1; n <= GameSession.ROOM_COUNT; n++) {
+            require(game.map.id == n && game.roomNumber == n, "room order");
+            require(game.x == game.map.startX && game.y == game.map.startY, "hero spawn");
             require(!game.room.isGateOpen() && !game.room.hasChest(), "bad initial state");
+            require(gateBlocksExit(), "closed gate does not block exit");
             for (int f = 0; !game.room.isGateOpen() && f < 2400; f++) fight(n, f);
             require(game.room.isGateOpen(), "timed out");
+            require(!gateBlocksExit(), "open gate still blocks exit");
             for (Enemy e : game.enemies) require(e.hp == 0, "premature clear");
             System.out.println(game.map.region + " " + n + " cleared, HP " + game.heroHp);
             if (n == GameSession.ROOM_COUNT) break;
@@ -240,7 +249,7 @@ public final class CampaignCheck {
                 input.selectedSlot = 1;
                 walk(cx, cy);
             }
-            walk(game.map.exitX, game.gate.y - 20);
+            walk(game.map.exitX, game.geometry.gate.y - 20);
             int hp = game.heroHp;
             Weapon[] weapons = game.weaponSlots.clone();
             tick(0, 0, false, true);

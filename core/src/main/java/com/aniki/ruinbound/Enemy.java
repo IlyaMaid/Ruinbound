@@ -29,7 +29,7 @@ class Enemy {
     EnemyAttackState attackState;
     float attackTime;
 
-    Enemy(Campaign.Spawn spawn) {
+    Enemy(EnemySpawn spawn) {
         this.drop = spawn.drop;
         EnemyType type = spawn.type;
         float spawnX = spawn.x, spawnY = spawn.y;

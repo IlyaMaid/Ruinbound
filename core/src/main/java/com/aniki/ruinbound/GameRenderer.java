@@ -63,10 +63,9 @@ final class GameRenderer {
     private final BitmapFont hudFont;
     private final ShapeRenderer shapes;
 
-    GameRenderer(GameSession game) {
+    GameRenderer() {
         roomBatch = new SpriteBatch();
-        roomTiles = new RoomTiles(game.leftWall, game.rightWall, game.bottomWall, game.upperLeftWall,
-            game.upperRightWall, game.gate);
+        roomTiles = new RoomTiles();
         gateClosedTexture = loadPixelTexture("gate-closed.png");
         gateOpenTexture = loadPixelTexture("gate-open.png");
         crateTexture = loadPixelTexture("cover-crate.png");
@@ -124,11 +123,8 @@ final class GameRenderer {
         project(world.set(screen).translate(-Math.round(scrollX), -Math.round(scrollY), 0));
         ScreenUtils.clear(0.11f, 0.14f, 0.115f, 1f);
         roomBatch.begin();
-        if (game.map.region == Campaign.Region.CRYPT) roomBatch.setColor(.57f,.76f,.67f,1);
-        if (game.map.region == Campaign.Region.CASTLE) roomBatch.setColor(.74f,.72f,.91f,1);
-        roomTiles.draw(roomBatch, game.map.region == Campaign.Region.RUINS);
-        roomBatch.setColor(1,1,1,1);
-        drawProp(game.room.isGateOpen() ? gateOpenTexture : gateClosedTexture, game.gate);
+        roomTiles.draw(roomBatch, game.geometry, game.map.region);
+        drawProp(game.room.isGateOpen() ? gateOpenTexture : gateClosedTexture, game.geometry.gate);
         roomBatch.end();
 
         if (!finished && game.attackTime > 0f) {
@@ -139,8 +135,8 @@ final class GameRenderer {
         }
 
         roomBatch.begin();
-        for (Rectangle cover : game.map.cover) {
-            drawProp(cover instanceof Campaign.Column ? column : crateTexture, cover);
+        for (RoomObstacle cover : game.map.cover) {
+            drawProp(cover.kind == RoomObstacle.Kind.COLUMN ? column : crateTexture, cover);
         }
         if (game.room.hasChest()) {
             drawProp(game.room.isChestOpen() ? chestOpenTexture : chestClosedTexture, game.room.chestBounds());
@@ -362,7 +358,7 @@ final class GameRenderer {
             WeaponArt art = weaponArt.get(loot.weapon);
             float halfHeight = art.floor.getHeight() * RoomTiles.TILE_SCALE / 2f;
             float labelY = loot.y + halfHeight + 4f;
-            if (labelY + 2f * LABEL_HEIGHT > game.gate.y) {
+            if (labelY + 2f * LABEL_HEIGHT > game.geometry.gate.y) {
                 labelY = loot.y - halfHeight - 2f * LABEL_HEIGHT;
             }
             float chestTop = chest.y + chestOpenTexture.getHeight() * RoomTiles.TILE_SCALE;
