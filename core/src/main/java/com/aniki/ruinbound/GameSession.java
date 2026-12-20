@@ -1,15 +1,18 @@
 package com.aniki.ruinbound;
 
 import com.badlogic.gdx.math.Intersector;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+
+import com.aniki.ruinbound.Projectile.Volley;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+
+import static com.aniki.ruinbound.Enemy.ENEMY_SIZE;
 
 final class GameSession {
     static final float WORLD_WIDTH = 640f;
@@ -27,178 +30,9 @@ final class GameSession {
     private static final float ATTACK_REACH = 52f;
     private static final float ATTACK_HALF_WIDTH = 24f;
     static final float ATTACK_DURATION = 0.12f;
-    static final float ENEMY_SIZE = 32f;
     static final int CROWN_FAN_HALF_COUNT = 2;
     static final float CROWN_FAN_STEP_DEGREES = 15f;
-    private static final float PROJECTILE_SPEED = 360f;
     static final float PROJECTILE_HALF_SIZE = 3f;
-
-    enum Weapon {
-        // Damage, windup, recovery, reach/aim range, melee half-width, art and HUD name.
-        SWORD(1,.10f,.18f,52,24,"sword","Меч"),
-        BOW(1,.12f,.16f,300,0,"bow","Лук"),
-        HEAVY_SWORD(2,.10f,.18f,52,24,"heavy-sword","Тяжёлый меч"),
-        REINFORCED_BOW(2,.12f,.16f,300,0,"reinforced-bow","Усиленный лук"),
-        FOREST_SPEAR(2,.12f,.21f,98,18,"spear","Лесное копьё"),
-        HUNTER_BOW(2,.065f,.13f,340,0,"hunter","Охотничий лук"),
-        CLEAVER(3,.19f,.32f,58,50,"cleaver","Могильный тесак"),
-        CROSSBOW(5,.24f,.68f,390,0,"crossbow","Арбалет"),
-        SABRE(4,.10f,.22f,78,32,"sabre","Клинок рыцаря"),
-        STAFF(2,.18f,.31f,355,0,"staff","Рунный посох");
-
-        final boolean ranged;
-        final int damage, labelRow;
-        final float windup, recovery, reach, halfWidth;
-        final String spriteName, title;
-
-        Weapon(int damage, float windup, float recovery, float reach, float halfWidth, String art, String title) {
-            ranged = halfWidth == 0;
-            this.damage = damage;
-            this.windup = windup;
-            this.recovery = recovery;
-            this.reach = reach;
-            this.halfWidth = halfWidth;
-            labelRow = ordinal();
-            spriteName = art;
-            this.title = title;
-        }
-    }
-
-    static class HeroAttack {
-        final Weapon weapon;
-        final Vector2 direction;
-
-        HeroAttack(Weapon weapon, float directionX, float directionY) {
-            this.weapon = weapon;
-            direction = new Vector2(directionX, directionY);
-        }
-
-        float windup() {
-            return weapon.windup;
-        }
-
-        float recovery() {
-            return weapon.recovery;
-        }
-    }
-
-    static class FloorWeapon {
-        final float x;
-        final float y;
-        Weapon weapon;
-
-        FloorWeapon(float x, float y, Weapon weapon) {
-            this.x = x;
-            this.y = y;
-            this.weapon = weapon;
-        }
-    }
-
-    enum ShotOwner {
-        HERO, ENEMY
-    }
-
-    enum ProjectileArt {
-        ARROW, MAGIC
-    }
-
-    enum EnemyAttackState {
-        READY, MELEE_WINDUP, RANGED_WINDUP, FLOOR_WARNING, DASH_WARNING, DASH, RECOVERY
-    }
-
-    enum EnemyType {
-        STONE_GUARD("Каменный страж",3,110,160,68,.5f,1,false,false),
-        RUNE_ARCHER("Рунный стрелок",3,110,160,135,.5f,1,true,false),
-        GOLEM("Древний голем",18,90,800,102,.83f,1.35f,false,true),
-        ZOMBIE("Зомби",4,75,275,60,.62f,.95f,false,false),
-        RUNNER("Быстрый зомби",3,148,280,54,.36f,.81f,false,false),
-        GIANT("Сшитый гигант",26,104,880,126,.95f,1.52f,false,true),
-        KNIGHT("Рыцарь",6,115,300,76,.58f,.91f,false,false),
-        MAGE("Маг",4,90,360,232,.64f,1.1f,true,false),
-        CROWN("Коронованный маг",32,88,920,325,1.25f,1.55f,true,true);
-
-        final String title;
-        final int health;
-        final float speed, detection, attackRange, preparation, recovery;
-        final boolean ranged, boss;
-
-        EnemyType(String title, int hp, float speed, float detection, float reach, float preparation,
-                  float recovery, boolean ranged, boolean boss) {
-            this.title = title;
-            health = hp;
-            this.speed = speed;
-            this.detection = detection;
-            attackRange = reach;
-            this.preparation = preparation;
-            this.recovery = recovery;
-            this.ranged = ranged;
-            this.boss = boss;
-        }
-    }
-
-    static class Enemy {
-        static final float BLAST_RADIUS = 54;
-        final Vector2[] marks = {new Vector2(), new Vector2(), new Vector2()};
-        final float size;
-        boolean alternate;
-        float dashLength, dashStartLength, retreatTime;
-        float walkTime;
-        EnemyAttackState resolvedAttack;
-
-        float cx() { return x + size / 2; }
-        float cy() { return y + size / 2; }
-
-        boolean warning() {
-            return attackState != EnemyAttackState.READY && attackState != EnemyAttackState.RECOVERY;
-        }
-        final EnemyType type;
-        final Weapon drop;
-        final float spawnX;
-        final float spawnY;
-        final Vector2 facing = new Vector2(0f, -1f);
-        float x;
-        float y;
-        int hp;
-        EnemyAttackState attackState;
-        float attackTime;
-
-        Enemy(Campaign.Spawn spawn) {
-            this.drop = spawn.drop;
-            EnemyType type = spawn.type;
-            float spawnX = spawn.x, spawnY = spawn.y;
-            this.type = type;
-            size = type.boss ? 64 : ENEMY_SIZE;
-            this.spawnX = spawnX;
-            this.spawnY = spawnY;
-        }
-    }
-
-    // All five spheres from one cast share this flag.
-    private static class Volley {
-        boolean hitHero;
-    }
-
-    static class Projectile {
-        private Volley volley;
-        final ShotOwner owner;
-        final ProjectileArt art;
-        final int damage;
-        final float velocityX;
-        final float velocityY;
-        float x;
-        float y;
-
-        Projectile(ShotOwner owner, ProjectileArt art, float x, float y, float directionX, float directionY,
-                   int damage) {
-            this.owner = owner;
-            this.art = art;
-            this.damage = damage;
-            this.x = x;
-            this.y = y;
-            velocityX = directionX * PROJECTILE_SPEED;
-            velocityY = directionY * PROJECTILE_SPEED;
-        }
-    }
 
     Campaign.Map map;
     final Rectangle leftWall = new Rectangle();

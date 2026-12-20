@@ -1,10 +1,9 @@
 package com.aniki.ruinbound;
 
 import com.badlogic.gdx.math.Rectangle;
-import com.aniki.ruinbound.GameSession.EnemyType;
-import com.aniki.ruinbound.GameSession.Weapon;
-import static com.aniki.ruinbound.GameSession.EnemyType.*;
-import static com.aniki.ruinbound.GameSession.Weapon.*;
+
+import static com.aniki.ruinbound.EnemyType.*;
+import static com.aniki.ruinbound.Weapon.*;
 
 final class Campaign {
     enum Region {

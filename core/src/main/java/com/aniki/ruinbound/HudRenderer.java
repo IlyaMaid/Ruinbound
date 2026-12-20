@@ -44,7 +44,7 @@ final class HudRenderer {
             HEALTH_BAR_X + HEALTH_BAR_WIDTH + 8f, HEALTH_BAR_Y + HEALTH_BAR_HEIGHT);
     }
 
-    void drawSlotContent(int slot, Texture icon, GameSession.Weapon weapon) {
+    void drawSlotContent(int slot, Texture icon, Weapon weapon) {
         float slotX = weaponSlotX(slot);
         float width = icon.getWidth() * RoomTiles.TILE_SCALE;
         float height = icon.getHeight() * RoomTiles.TILE_SCALE;

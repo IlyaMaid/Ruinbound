@@ -1,9 +1,6 @@
 package com.aniki.ruinbound;
 
 import com.badlogic.gdx.math.Vector2;
-import com.aniki.ruinbound.GameSession.Enemy;
-import com.aniki.ruinbound.GameSession.EnemyType;
-import com.aniki.ruinbound.GameSession.EnemyAttackState;
 
 /** Isolated combat scenarios followed by a full playthrough using only FrameCommands. */
 public final class CampaignCheck {
@@ -32,17 +29,17 @@ public final class CampaignCheck {
         game.enemies[0].hp = 0;
         Enemy last = game.enemies[1];
         last.hp = 1;
-        game.projectiles.add(new GameSession.Projectile(GameSession.ShotOwner.HERO,
-            GameSession.ProjectileArt.ARROW, last.cx(), last.cy(), 1, 0, 1));
-        game.projectiles.add(new GameSession.Projectile(GameSession.ShotOwner.ENEMY,
-            GameSession.ProjectileArt.ARROW, game.x - 6, game.y + 20, 1, 0, 1));
+        game.projectiles.add(new Projectile(ShotOwner.HERO,
+            ProjectileArt.ARROW, last.cx(), last.cy(), 1, 0, 1));
+        game.projectiles.add(new Projectile(ShotOwner.ENEMY,
+            ProjectileArt.ARROW, game.x - 6, game.y + 20, 1, 0, 1));
         tick(0, 0, false, false);
         require(game.room.isGateOpen() && game.projectiles.isEmpty(), "shots after clear");
         require(game.heroHp == GameSession.HERO_MAX_HP, "damage after clear");
     }
 
     private void checkRecovery() {
-        game.weaponSlots[0] = GameSession.Weapon.CROSSBOW;
+        game.weaponSlots[0] = Weapon.CROSSBOW;
         input.shotDirection.set(1, 0);
         tick(0, 0, false, false);
         input.shotDirection.setZero();
@@ -157,7 +154,7 @@ public final class CampaignCheck {
             }
             walk(game.map.exitX, game.gate.y - 20);
             int hp = game.heroHp;
-            GameSession.Weapon[] weapons = game.weaponSlots.clone();
+            Weapon[] weapons = game.weaponSlots.clone();
             tick(0, 0, false, true);
             require(game.roomNumber == n+1 && game.heroHp == hp, "exit");
             require(java.util.Arrays.equals(weapons, game.weaponSlots), "weapons lost");

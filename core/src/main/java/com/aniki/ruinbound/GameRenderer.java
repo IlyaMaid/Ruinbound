@@ -15,16 +15,6 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.util.EnumMap;
 
-import com.aniki.ruinbound.GameSession.Enemy;
-import com.aniki.ruinbound.GameSession.EnemyAttackState;
-import com.aniki.ruinbound.GameSession.EnemyType;
-import com.aniki.ruinbound.GameSession.FloorWeapon;
-import com.aniki.ruinbound.GameSession.HeroAttack;
-import com.aniki.ruinbound.GameSession.Projectile;
-import com.aniki.ruinbound.GameSession.ProjectileArt;
-import com.aniki.ruinbound.GameSession.ShotOwner;
-import com.aniki.ruinbound.GameSession.Weapon;
-
 import static com.aniki.ruinbound.HudRenderer.LABEL_HEIGHT;
 import static com.aniki.ruinbound.HudRenderer.LABEL_WIDTH;
 import static com.aniki.ruinbound.GameSession.ATTACK_DURATION;

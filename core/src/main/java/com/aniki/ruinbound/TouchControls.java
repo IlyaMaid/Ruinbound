@@ -192,9 +192,9 @@ final class TouchControls extends InputAdapter implements Disposable {
                 batch.draw(textures.get(game.activeSlot==i ? Art.SLOT_ACTIVE : Art.SLOT_INACTIVE),s.x,s.y,s.width,s.height);
                 icon(art.icon(game.weaponSlots[i]),s.x+s.width/2,s.y+s.height/2,s.width*.72f);
             }
-            GameSession.Weapon weapon = game.weaponSlots[game.activeSlot];
+            Weapon weapon = game.weaponSlots[game.activeSlot];
             Texture symbol = weapon.labelRow<2 ? textures.get(weapon.ranged ? Art.BOW : Art.SWORD) : art.icon(weapon);
-            if (weapon == GameSession.Weapon.STAFF) symbol = textures.get(Art.STAFF);
+            if (weapon == Weapon.STAFF) symbol = textures.get(Art.STAFF);
             icon(symbol,attack.x,attack.y,attack.radius*1.25f);
             font.draw(batch,weapon.title,attack.x-80,attack.y-attack.radius-7,160,Align.center,false);
             if (action!=null) {
