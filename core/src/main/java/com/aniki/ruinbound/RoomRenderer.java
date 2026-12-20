@@ -1,11 +1,9 @@
 package com.aniki.ruinbound;
 
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.Align;
 
 import static com.aniki.ruinbound.WeaponRenderer.LABEL_WIDTH;
 
@@ -13,7 +11,7 @@ final class RoomRenderer {
     private static final int LABEL_HEIGHT = 24;
     private final SpriteBatch batch;
     private final WeaponRenderer weapons;
-    private final BitmapFont hudFont;
+    private final InterfaceArt ui;
     private final RoomTiles roomTiles;
     private int nextProp;
     private Rectangle chestBase;
@@ -22,7 +20,7 @@ final class RoomRenderer {
     RoomRenderer(SpriteBatch batch, AssetLoader assets, WeaponRenderer weapons) {
         this.batch = batch;
         this.weapons = weapons;
-        hudFont = assets.hudFont();
+        ui = assets.ui();
         roomTiles = new RoomTiles(assets);
     }
 
@@ -93,7 +91,8 @@ final class RoomRenderer {
         for (FloorWeapon loot : game.floorWeapons) {
             float labelX = MathUtils.clamp(loot.x - LABEL_WIDTH / 2f, 0f, game.map.width - LABEL_WIDTH);
             float halfHeight = weapons.floorHalfHeight(loot.weapon);
-            float labelY = loot.y + halfHeight + 4f;
+            // Leave room for the Warden's helmet when standing directly on the pickup.
+            float labelY = loot.y + Math.max(halfHeight + 4f, mobile ? 24 : 44);
             if (labelY + 2f * LABEL_HEIGHT > game.geometry.gate.y) {
                 labelY = loot.y - halfHeight - 2f * LABEL_HEIGHT;
             }
@@ -102,6 +101,7 @@ final class RoomRenderer {
                 && labelY < chestTop && labelY + 2f * LABEL_HEIGHT > chest.y) {
                 labelX = Math.max(labelX, chest.x + chest.width / 2f + roomTiles.opened.getRegionWidth() + 4);
             }
+            labelX = Math.min(labelX, game.map.width - LABEL_WIDTH);
             if (Math.abs(labelX - previousLabelX) < LABEL_WIDTH
                 && Math.abs(labelY - previousLabelY) < 2f * LABEL_HEIGHT) {
                 labelY = Math.min(loot.y - halfHeight - 2f * LABEL_HEIGHT, previousLabelY - 2f * LABEL_HEIGHT);
@@ -118,10 +118,8 @@ final class RoomRenderer {
         }
     }
 
-    private void drawLootLabel(String text, float x, float y) {
-        hudFont.setColor(.09f, .07f, .06f, 1f);
-        hudFont.draw(batch, text, x + 1, y - 2, LABEL_WIDTH, Align.center, false);
-        hudFont.setColor(1f, 1f, 1f, 1f);
-        hudFont.draw(batch, text, x, y, LABEL_WIDTH, Align.center, false);
+    private void drawLootLabel(String text, float left, float y) {
+        ui.fill(batch, InterfaceArt.INK, .8f, left, y - 15, LABEL_WIDTH, 19);
+        ui.label(batch, text, left + LABEL_WIDTH / 2f, y - 5, LABEL_WIDTH - 8, 1.6f, InterfaceArt.TEXT);
     }
 }

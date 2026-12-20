@@ -72,6 +72,7 @@ final class GameScreen extends ScreenAdapter {
         }
         viewport.apply();
         renderer.draw(session, touch != null, delta);
+        if (touch != null) touch.drawRails();
 
         // Simulation is already stopped. Do not cover the fall or enable invisible menu buttons.
         if (renderer.playingDeath()) {
@@ -82,7 +83,7 @@ final class GameScreen extends ScreenAdapter {
             return;
         }
         if (overlay != needsOverlay()) bindInput();
-        if (touch != null && !overlay) touch.draw(session, renderer);
+        if (touch != null && !overlay) touch.draw(session);
         if (overlay) app.ui.overlay(session);
     }
 

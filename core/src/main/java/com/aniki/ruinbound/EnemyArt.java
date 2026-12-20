@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Owns only the roster's sheets. The Warden, UI and room assets have application lifetime. */
+/** Owns only the roster's sheets. Other renderers manage their own texture sets. */
 final class EnemyArt {
     private static final String ROOT = "voxel93/";
     private static final String[] LAYERS = {"body", "weapon", "shield", "fingers", "fx"};

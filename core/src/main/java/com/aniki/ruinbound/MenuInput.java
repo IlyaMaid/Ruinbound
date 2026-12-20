@@ -27,6 +27,10 @@ final class MenuInput extends InputAdapter {
     private int pressed = -1;
     private Action pending;
 
+    boolean pressed(int index) {
+        return pressed == index || pending == actions[index];
+    }
+
     void resize(int width, int height, int left, int right, int top, int bottom) {
         this.width = width;
         this.height = height;

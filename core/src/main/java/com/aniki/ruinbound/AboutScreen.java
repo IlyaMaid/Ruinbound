@@ -17,13 +17,14 @@ final class AboutScreen extends ScreenAdapter {
         MenuRenderer ui = app.ui;
         ui.begin(false);
         ui.heading("Об игре", 184);
-        ui.subheading("RUINBOUND", 115);
-        ui.line("Action RPG с видом сверху", 80);
-        ui.line("Пройди 12 комнат от лесных руин до замка.", 25);
-        ui.line("Собирай оружие и победи трёх боссов,", -2);
-        ui.line("включая коронованного мага.", -29);
-        ui.subheading("Автор — IlyaMaid", -87);
-        ui.line("Java · libGDX · OpenGL · Gradle", -120);
+        ui.portrait();
+        ui.subheading("RUINBOUND", 60);
+        ui.line("Action RPG с видом сверху", 30);
+        ui.line("Пройди 12 комнат от руин до замка.", -12);
+        ui.line("Собирай оружие и победи трёх боссов", -40);
+        ui.line("во главе с Коронованным магом.", -68);
+        ui.subheading("Автор — IlyaMaid", -106);
+        ui.caption("Java · libGDX · OpenGL · Gradle", -134);
         ui.end();
     }
 }

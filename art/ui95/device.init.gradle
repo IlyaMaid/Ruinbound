@@ -1,0 +1,10 @@
+// Isolate the instrumented build from both normal APKs and installed user data.
+gradle.beforeProject { p ->
+    if (p.path == ':android') {
+        p.layout.buildDirectory.set(p.file('build/ui95-device'))
+        p.pluginManager.withPlugin('com.android.application') {
+            p.android.defaultConfig.testInstrumentationRunner = 'com.aniki.ruinbound.UiDeviceCheck'
+            p.android.buildTypes.debug.applicationIdSuffix = '.ui95check'
+        }
+    }
+}

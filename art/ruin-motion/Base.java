@@ -1,7 +1,7 @@
 import java.awt.*;import java.awt.image.*;import java.io.*;import javax.imageio.*;import java.util.*;
 class Base{
  static BufferedImage img(int w,int h){return new BufferedImage(w,h,2);}
- static BufferedImage get(String n)throws Exception{return ImageIO.read(new File("../../assets/"+n+".png"));}
+ static BufferedImage get(String n)throws Exception{return ImageIO.read(new File("../legacy/"+n+".png"));}
  static void save(BufferedImage b,String n)throws Exception{File f=new File(n+".png");f.getAbsoluteFile().getParentFile().mkdirs();ImageIO.write(b,"png",f);}
  static Graphics2D g(BufferedImage b){return b.createGraphics();}
  static BufferedImage zoom(BufferedImage b,int z){var o=img(b.getWidth()*z,b.getHeight()*z);g(o).drawImage(b,0,0,o.getWidth(),o.getHeight(),null);return o;}

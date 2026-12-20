@@ -1,130 +1,96 @@
 package com.aniki.ruinbound;
 
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 
-import java.util.EnumMap;
+import static com.aniki.ruinbound.InterfaceArt.*;
 
 final class TouchHudRenderer implements Disposable {
-    private enum Art {
-        ATTACK_BASE, ATTACK_RING, PRESSED_RING, JOYSTICK_BASE, JOYSTICK_KNOB, SLOT_BASE, SLOT_ACTIVE,
-        SLOT_INACTIVE, PAUSE, HEART, OPEN_CHEST, SWAP, EXIT, SWORD, BOW, STAFF
-    }
-
     private final TouchLayout layout;
     private final RenderContext context = new RenderContext();
     private final SpriteBatch batch = context.batch;
-    private final ShapeRenderer shapes = context.shapes;
-    private final BitmapFont font;
-    private final EnumMap<Art, Texture> textures = new EnumMap<>(Art.class);
+    private final InterfaceArt ui;
+    private final Texture scenery;
 
     TouchHudRenderer(AssetLoader assets, TouchLayout layout) {
         this.layout = layout;
-        font = assets.hudFont();
-        for (Art art : Art.values()) {
-            textures.put(art, assets.texture("ui/" + art.name() + ".png"));
-        }
+        ui = assets.ui();
+        scenery = assets.texture("ui95/terrace.png");
     }
 
-    void draw(GameSession game, GameRenderer art, GameSession.Interaction action,
-              Vector2 movement, boolean attackHeld) {
+    void drawRails() {
         layout.viewport.apply();
         context.setProjection(layout.viewport.getCamera().combined);
-        Rectangle health = layout.health;
-        Rectangle pause = layout.pause;
-        context.beginShapes();
-        panel(health, false);
-        shapes.setColor(.25f, .84f, .72f, 1);
-        shapes.rect(health.x+4, health.y+5, (health.width-8)*game.heroHp/GameSession.HERO_MAX_HP, 18);
-        panel(pause, false);
-        if (action != null) panel(layout.use, true);
-        context.endShapes();
-
         batch.begin();
-        label(game.heroHp+" / "+GameSession.HERO_MAX_HP, health);
-        font.draw(batch, game.map.region.title+"  "+game.roomNumber+"/"+GameSession.ROOM_COUNT, health.x, health.y-8);
-        batch.draw(textures.get(Art.HEART), health.x+4, health.y+2, 24, 24);
-        batch.draw(textures.get(Art.PAUSE), pause.x+10, pause.y+4, 40, 40);
-        drawControls(game, art, movement, attackHeld);
-        if (action != null) drawInteraction(action);
+        float width = layout.viewport.getWorldWidth();
+        rail(0, layout.fieldLeft, false);
+        rail(layout.fieldRight, width - layout.fieldRight, true);
         batch.end();
     }
 
-    private void drawControls(GameSession game, GameRenderer art, Vector2 movement, boolean attackHeld) {
-        Circle stick = layout.stick;
-        Circle attack = layout.attack;
-        disk(stick, Art.JOYSTICK_BASE);
-        float knob = stick.radius*.42f;
-        batch.draw(textures.get(Art.JOYSTICK_KNOB), stick.x+movement.x*stick.radius*.54f-knob,
-            stick.y+movement.y*stick.radius*.54f-knob, knob*2, knob*2);
-        disk(attack, Art.ATTACK_BASE);
-        disk(attack, attackHeld ? Art.PRESSED_RING : Art.ATTACK_RING);
+    void draw(GameSession game, GameSession.Interaction action, Vector2 movement, boolean attackHeld) {
+        batch.begin();
+        Rectangle hp = layout.health, pause = layout.pause;
+        float top = hp.y + hp.height;
+        float width = Math.max(128, Math.min(hp.width, layout.fieldLeft - hp.x - 6));
+        ui.health(batch, hp.x, hp.y, width, hp.height, game.heroHp);
+        ui.slot.draw(batch, hp.x, hp.y - 54, width, 51);
+        ui.label(batch, game.map.region.title, hp.x + width / 2, hp.y - 17, width - 14, 1.8f, TEXT);
+        ui.label(batch, game.roomNumber + "/" + GameSession.ROOM_COUNT, hp.x + width / 2,
+            hp.y - 39, width - 14, 2, GOLD);
+        float center = layout.viewport.getWorldWidth() / 2;
+        // On tablets the two side panels can extend over the playfield.
+        float bossX = Math.min(pause.x - 168, Math.max(hp.x + width + 168, center));
+        ui.boss(batch, game.enemies[0], bossX, top + 8);
+        ui.button.draw(batch, pause.x, pause.y, pause.width, pause.height);
+        ui.icon(batch, "pause", pause.x + pause.width / 2, pause.y + pause.height / 2, 26);
+
+        Circle stick = layout.stick, attack = layout.attack;
+        ui.icon(batch, "disc", stick.x, stick.y, stick.radius * 2);
+        ui.icon(batch, "knob", stick.x + movement.x * stick.radius * .54f,
+            stick.y + movement.y * stick.radius * .54f, stick.radius * .84f);
+        ui.icon(batch, attackHeld ? "held" : "disc", attack.x, attack.y, attack.radius * 2);
+        Weapon current = game.weaponSlots[game.activeSlot];
+        ui.icon(batch, current.spriteName, attack.x, attack.y, attack.radius * (attackHeld ? .90f : 1.05f));
+        float labelY = Math.max(layout.safeBottom + 13, attack.y - attack.radius - 19);
+        ui.label(batch, current.title, attack.x, labelY, Math.min(152, attack.radius * 2.6f), 1.8f, TEXT);
+
         for (int i = 0; i < layout.slots.length; i++) {
-            Rectangle s = layout.slots[i];
-            batch.draw(textures.get(Art.SLOT_BASE), s.x, s.y, s.width, s.height);
-            batch.draw(textures.get(game.activeSlot == i ? Art.SLOT_ACTIVE : Art.SLOT_INACTIVE), s.x, s.y, s.width, s.height);
-            icon(art.icon(game.weaponSlots[i]), s.x+s.width/2, s.y+s.height/2, s.width*.72f);
+            Rectangle slot = layout.slots[i];
+            boolean chosen = i == game.activeSlot;
+            (chosen ? ui.active : ui.button).draw(batch, slot.x, slot.y, slot.width, slot.height);
+            ui.icon(batch, game.weaponSlots[i].spriteName, slot.x + slot.width / 2, slot.y + slot.height / 2,
+                slot.height * .65f);
+            if (chosen) ui.icon(batch, "gem", slot.x + slot.width / 2, slot.y + 2, 13);
         }
-        Weapon weapon = game.weaponSlots[game.activeSlot];
-        Texture symbol = weapon.labelRow < 2 ? textures.get(weapon.ranged ? Art.BOW : Art.SWORD) : art.icon(weapon);
-        if (weapon == Weapon.STAFF) symbol = textures.get(Art.STAFF);
-        icon(symbol, attack.x, attack.y, attack.radius*1.25f);
-        font.draw(batch, weapon.title, attack.x-80, attack.y-attack.radius-7, 160, Align.center, false);
+        if (action != null) interaction(action);
+        batch.end();
     }
 
-    private void drawInteraction(GameSession.Interaction action) {
-        Rectangle use = layout.use;
-        Art symbolId;
-        String text;
+    private void rail(float x, float width, boolean right) {
+        if (width <= 0) return;
+        float height = layout.viewport.getWorldHeight();
+        float u = Math.min(.5f, width / (height * scenery.getWidth() / scenery.getHeight()));
+        batch.draw(scenery, x, 0, width, height, right ? 1 - u : 0, 1, right ? 1 : u, 0);
+        ui.fill(batch, INK, .74f, x, 0, width, height);
+        ui.fill(batch, GOLD, .65f, right ? x : x + width - 2, 0, 2, height);
+    }
+
+    private void interaction(GameSession.Interaction action) {
+        Rectangle r = layout.use;
+        String icon, text;
         switch (action) {
-            case OPEN:
-                symbolId = Art.OPEN_CHEST;
-                text = "Открыть";
-                break;
-            case SWAP:
-                symbolId = Art.SWAP;
-                text = "Обменять";
-                break;
-            default:
-                symbolId = Art.EXIT;
-                text = "Выход";
-                break;
+            case OPEN: icon = "OPEN_CHEST"; text = "Открыть"; break;
+            case SWAP: icon = "SWAP"; text = "Обменять"; break;
+            default: icon = "gate"; text = "Выход"; break;
         }
-        batch.draw(textures.get(symbolId), use.x+4, use.y+use.height/2-15, 30, 30);
-        font.draw(batch, text, use.x+34, use.y+(use.height+font.getCapHeight())/2,
-            use.width-36, Align.center, false);
-    }
-
-    private void icon(Texture t, float x, float y, float width) {
-        float height = width*t.getHeight()/t.getWidth();
-        batch.draw(t, x-width/2, y-height/2, width, height);
-    }
-
-    private void panel(Rectangle r, boolean active) {
-        border(active);
-        shapes.rect(r.x, r.y, r.width, r.height);
-        shapes.setColor(.06f, .12f, .15f, .95f);
-        shapes.rect(r.x+3, r.y+3, r.width-6, r.height-6);
-    }
-
-    private void border(boolean active) {
-        if (active) shapes.setColor(1, .75f, .3f, 1);
-        else shapes.setColor(.36f, .55f, .52f, .8f);
-    }
-
-    private void disk(Circle c, Art art) {
-        batch.draw(textures.get(art), c.x-c.radius, c.y-c.radius, 2*c.radius, 2*c.radius);
-    }
-
-    private void label(String text, Rectangle r) {
-        font.draw(batch, text, r.x, r.y+(r.height+font.getCapHeight())/2, r.width, Align.center, false);
+        ui.active.draw(batch, r.x, r.y, r.width, r.height);
+        ui.icon(batch, icon, r.x + 19, r.y + r.height / 2, 22);
+        ui.label(batch, text, r.x + r.width / 2 + 11, r.y + r.height / 2, r.width - 43, 1.8f, TEXT);
     }
 
     @Override public void dispose() {

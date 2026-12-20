@@ -18,12 +18,10 @@ final class WeaponRenderer {
     private static final class WeaponArt {
         final Texture held;
         final Texture floor;
-        final Texture slot;
 
-        WeaponArt(Texture held, Texture floor, Texture slot) {
+        WeaponArt(Texture held, Texture floor) {
             this.held = held;
             this.floor = floor;
-            this.slot = slot;
         }
     }
 
@@ -38,12 +36,8 @@ final class WeaponRenderer {
             String name = weapon.spriteName;
             boolean legacy = weapon == Weapon.FOREST_SPEAR || weapon == Weapon.HUNTER_BOW || weapon == Weapon.SABRE;
             weaponArt.put(weapon, new WeaponArt(legacy ? assets.texture(name + "-held.png") : null,
-                assets.texture(name + "-floor.png"), assets.texture(name + "-slot.png")));
+                assets.texture(name + "-floor.png")));
         }
-    }
-
-    Texture icon(Weapon weapon) {
-        return weaponArt.get(weapon).slot;
     }
 
     float floorHalfHeight(Weapon weapon) {

@@ -63,6 +63,7 @@ final class WorldRenderer {
     }
 
     void draw(GameSession game, Matrix4 screen, boolean mobile, boolean finished, float delta) {
+        hero.prepare(game.weaponSlots[0], game.weaponSlots[1]);
         enemies.update(game, delta);
         room.prepare(game);
         updateCamera(game, screen);

@@ -1,155 +1,144 @@
 package com.aniki.ruinbound;
 
-import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
 
+import static com.aniki.ruinbound.InterfaceArt.*;
+
 final class MenuRenderer implements Disposable {
-    private static final Color GOLD = Color.valueOf("ffcf76");
-    private static final Color MINT = Color.valueOf("7fe3c7");
-    private static final Color HINT = Color.valueOf("b0cbc4");
-    private static final Color SHADOW = Color.valueOf("070f15");
     private final RenderContext context = new RenderContext();
     private final SpriteBatch batch = context.batch;
-    private final ShapeRenderer shapes = context.shapes;
     private final Matrix4 projection = new Matrix4();
     private final MenuInput menu;
-    private final BitmapFont font;
-    private final Texture floor, cracked, wall, ivy, pillar, sword;
+    private final InterfaceArt ui;
+    private final Texture scenery;
+    private final float[] focus;
+    private float time;
 
     MenuRenderer(AssetLoader assets, MenuInput menu) {
         this.menu = menu;
-        font = assets.hudFont();
-        floor = assets.texture("tiles/floor_plain.png");
-        cracked = assets.texture("tiles/floor_cracked.png");
-        wall = assets.texture("tiles/wall_north_moss.png");
-        ivy = assets.texture("forest/ivy-left.png");
-        pillar = assets.texture("column.png");
-        sword = assets.texture("ui/SWORD.png");
+        ui = assets.ui();
+        scenery = assets.texture("ui95/terrace.png");
+        focus = new float[menu.buttons.length];
     }
 
     void begin(boolean overlay) {
+        float dt = Math.min(.05f, Gdx.graphics.getDeltaTime());
+        time = (time + dt) % 120f;
         HdpiUtils.glViewport(0, 0, menu.width, menu.height);
         float left = -menu.centerX / menu.scale;
         float bottom = (menu.centerY - menu.height) / menu.scale;
         float width = menu.width / menu.scale;
         float height = menu.height / menu.scale;
         context.setProjection(projection.setToOrtho2D(left, bottom, width, height));
-        if (!overlay) backdrop(left, bottom, width, height);
-        context.beginShapes();
+        if (!overlay) ScreenUtils.clear(.03f, .06f, .08f, 1);
+        batch.begin();
         if (overlay) {
-            shapes.setColor(.025f, .05f, .08f, .74f);
-            shapes.rect(left, bottom, width, height);
-            panel(-168, -161, 336, 322);
-        } else if (menu.actions.length == 1) {
-            panel(-266, -225, 532, 450);
+            ui.fill(batch, INK, .74f, left, bottom, width, height);
+            boolean paused = menu.actions[0] == MenuInput.Action.RESUME;
+            float base = paused ? -164 : -128;
+            ui.panel.draw(batch, -180, base, 360, 174 - base);
+        } else {
+            // Keep the two braziers just inside the edges even on a 4:3 display.
+            float w = Math.max(width, height * 1.86f);
+            float h = Math.max(height, w * scenery.getHeight() / scenery.getWidth());
+            batch.draw(scenery, left + (width - w) / 2, bottom + (height - h) / 2, w, h);
+            boolean details = menu.actions.length == 1;
+            ui.fill(batch, INK, details ? .52f : .16f, left, bottom, width, height);
+            if (details) ui.panel.draw(batch, -269, -229, 538, 458);
         }
         for (int i = 0; i < menu.actions.length; i++) {
-            button(menu.buttons[i], i == menu.selected);
-        }
-        context.endShapes();
-        batch.begin();
-        for (int i = 0; i < menu.actions.length; i++) {
-            Rectangle r = menu.buttons[i];
-            text(menu.actions[i].label, r.y + r.height / 2, .88f, i == menu.selected ? GOLD : Color.WHITE);
+            float target = i == menu.selected ? 1 : 0;
+            focus[i] += (target - focus[i]) * Math.min(1, dt * 14);
+            button(i);
         }
     }
 
-    private void backdrop(float left, float bottom, float width, float height) {
-        ScreenUtils.clear(.05f, .1f, .12f, 1);
-        batch.begin();
-        batch.setColor(.13f, .22f, .26f, 1);
-        for (int y = (int) Math.floor(bottom / 64); y * 64 < bottom + height; y++) {
-            for (int x = (int) Math.floor(left / 64); x * 64 < left + width; x++) {
-                batch.draw((x + 3 * y) % 7 == 0 ? cracked : floor, x * 64, y * 64, 64, 64);
-            }
+    private void button(int i) {
+        Rectangle r = menu.buttons[i];
+        boolean down = menu.pressed(i);
+        boolean chosen = i == menu.selected;
+        int grow = down ? -3 : Math.round(focus[i] * 5);
+        float y = r.y + (down ? -2 : 0);
+        NinePatch frame = down ? ui.pressed : chosen ? ui.active : ui.button;
+        ui.fill(batch, INK, .8f, r.x - grow + 6, y - 3, r.width + grow * 2 - 12, 8);
+        frame.draw(batch, r.x - grow, y, r.width + grow * 2, r.height);
+        float cy = y + r.height / 2;
+        ui.icon(batch, symbol(menu.actions[i]), r.x + 30 - grow, cy, down ? 22 : 26);
+        ui.label(batch, menu.actions[i].label, 4, cy, r.width - 86, 2, chosen ? MINT : TEXT);
+        if (chosen) {
+            float pulse = (float)Math.sin(time * Math.PI * 2);
+            ui.icon(batch, "gem", r.x + r.width - 23 + grow, cy, down ? 12 : 17 + 3 * pulse);
         }
-        batch.setColor(.4f, .56f, .53f, 1);
-        for (float x = left; x < left + width; x += 64) {
-            batch.draw(wall, x, bottom + height - 52, 64, 64);
-            batch.draw(wall, x, bottom - 24, 64, 64);
-        }
-        for (int side = -1; side <= 1; side += 2) {
-            float x = side < 0 ? left : left + width - 80;
-            batch.draw(pillar, x, bottom + 22, 80, 120);
-            batch.draw(ivy, x + 8, bottom + height - 108, 64, 108);
-        }
-        batch.setColor(Color.WHITE);
-        batch.end();
     }
 
-    private void panel(float x, float y, float w, float h) {
-        shapes.setColor(.88f, .68f, .32f, 1);
-        shapes.rect(x, y, w, h);
-        shapes.setColor(.055f, .11f, .14f, .99f);
-        shapes.rect(x + 3, y + 3, w - 6, h - 6);
+    private String symbol(MenuInput.Action action) {
+        switch (action) {
+            case NEW_GAME: return "sword";
+            case CONTROLS: return "gear";
+            case ABOUT: return "book";
+            case RESUME: return "play";
+            case BACK: return "back";
+            case RESTART:
+            case RETRY: return "SWAP";
+            default: return "gate";
+        }
     }
 
-    private void button(Rectangle r, boolean selected) {
-        shapes.setColor(SHADOW);
-        shapes.rect(r.x, r.y - 4, r.width, r.height);
-        if (selected) shapes.setColor(GOLD);
-        else shapes.setColor(.36f, .55f, .52f, 1);
-        shapes.rect(r.x, r.y, r.width, r.height);
-        if (selected) shapes.setColor(.1f, .26f, .26f, 1);
-        else shapes.setColor(.06f, .12f, .15f, 1);
-        shapes.rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6);
-        if (selected) {
-            float y = r.y + r.height / 2;
-            shapes.setColor(GOLD);
-            shapes.triangle(-121, y - 6, -113, y, -121, y + 6);
-            shapes.triangle(121, y - 6, 113, y, 121, y + 6);
-        }
+    private void rule(float y, float halfWidth) {
+        ui.fill(batch, GOLD, .8f, -halfWidth, y, halfWidth - 14, 2);
+        ui.fill(batch, GOLD, .8f, 14, y, halfWidth - 14, 2);
+        ui.icon(batch, "gem", 0, y + 1, 21);
     }
 
     void logo() {
-        text("RUINBOUND", 145, 2.64f, SHADOW);
-        text("RUINBOUND", 150, 2.64f, GOLD);
-        batch.draw(sword, -225, 120, 60, 60);
-        batch.draw(sword, 225, 120, -60, 60);
+        ui.icon(batch, "logo", 0, 154, 414);
+        rule(104, 120);
+    }
+
+    void portrait() {
+        ui.icon(batch, "warden", 0, 110, 66);
     }
 
     void heading(String title, float y) {
-        text(title, y, 1.48f, GOLD);
+        ui.label(batch, title, 0, y, 460, 3, GOLD);
+        rule(y - 28, 146);
     }
 
     void subheading(String text, float y) {
-        text(text, y, .9f, MINT);
+        ui.label(batch, text, 0, y, 480, 2, MINT);
     }
 
     void line(String text, float y) {
-        text(text, y, .77f, Color.WHITE);
+        ui.label(batch, text, 0, y, 496, 2, TEXT);
     }
 
     void caption(String text, float y) {
-        text(text, y, .65f, HINT);
-    }
-
-    private void text(String text, float y, float scale, Color color) {
-        font.getData().setScale(scale);
-        font.setColor(color);
-        font.draw(batch, text, -260, y + font.getCapHeight() / 2, 520, Align.center, false);
+        if (menu.actions.length > 1) ui.fill(batch, INK, .84f, -166, y - 13, 332, 26);
+        ui.label(batch, text, 0, y, 480, 1.8f, MUTED);
     }
 
     void end() {
         batch.end();
-        font.getData().setScale(HudFont.SCALE);
-        font.setColor(Color.WHITE);
     }
 
     void overlay(GameSession game) {
         begin(true);
-        heading(game.paused ? "Пауза" : game.roomCompleted ? "Победа" : "Поражение", 113);
-        caption(game.roomCompleted ? "Пройдено комнат: " + GameSession.ROOM_COUNT
-            : game.map.region.title + " · Комната " + game.roomNumber, 75);
+        boolean won = game.roomCompleted;
+        String title = game.paused ? "Пауза" : won ? "Победа" : "Поражение";
+        String subtitle = won ? "Пройдено комнат  " + GameSession.ROOM_COUNT + "/" + GameSession.ROOM_COUNT
+            : game.map.region.title + "  ·  " + game.roomNumber + "/" + GameSession.ROOM_COUNT;
+        ui.icon(batch, game.paused ? "pause" : won ? "crown" : "skull", 0, 166, 42);
+        ui.label(batch, title, 0, 118, 300, 3, game.paused ? GOLD : won ? MINT : RED);
+        ui.label(batch, subtitle, 0, 79, 314, 2, TEXT);
+        if (!game.paused) rule(46, 105);
         end();
     }
 

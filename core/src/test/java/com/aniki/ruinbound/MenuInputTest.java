@@ -17,6 +17,24 @@ class MenuInputTest {
     }
 
     @Test
+    void hoverAndPressFeedbackFollowTheOriginalHitArea() {
+        assertTrue(input.mouseMoved(320, 256));
+        assertEquals(1, input.selected);
+        assertFalse(input.pressed(1));
+        assertFalse(input.touchDown(179, 256, 2, 0));
+        assertTrue(input.touchDown(181, 256, 2, 0));
+        assertTrue(input.pressed(1));
+        assertTrue(input.touchUp(320, 256, 2, 0));
+        assertTrue(input.pressed(1));
+        assertEquals(CONTROLS, input.poll());
+        assertFalse(input.pressed(1));
+        input.keyDown(Input.Keys.ENTER);
+        assertTrue(input.pressed(1));
+        input.cancel();
+        assertFalse(input.pressed(1));
+    }
+
+    @Test
     void edgeInsetsShiftBothDrawingAndHitTesting() {
         input.resize(2340, 1080, 120, 0, 0, 0);
         assertEquals(1230, input.centerX);

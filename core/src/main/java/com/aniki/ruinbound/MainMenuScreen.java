@@ -19,7 +19,7 @@ final class MainMenuScreen extends ScreenAdapter {
     @Override public void render(float delta) {
         app.ui.begin(false);
         app.ui.logo();
-        if (!app.android) app.ui.caption("Вверх / вниз — выбор     Enter — открыть", -207);
+        if (!app.android) app.ui.caption("W / S — выбор     Enter — открыть", -208);
         app.ui.end();
     }
 }

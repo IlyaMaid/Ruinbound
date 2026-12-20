@@ -16680,7 +16680,7 @@
      "shield": "castle/knight/idle/shield.png",
      "body": "castle/knight/idle/body.png",
      "weapon": "castle/knight/idle/weapon.png",
-     "fingers": "castle/knight/idle/fingers.png",
+     "fingers": "castle/dark_knight/idle/fingers.png",
      "weapons": {
       "equipped": "castle/knight/idle/weapon.png"
      }
@@ -18853,7 +18853,7 @@
      "shield": "castle/knight/attack/shield.png",
      "body": "castle/knight/attack/body.png",
      "weapon": "castle/knight/attack/weapon.png",
-     "fingers": "castle/knight/attack/fingers.png",
+     "fingers": "castle/dark_knight/attack/fingers.png",
      "weapons": {
       "equipped": "castle/knight/attack/weapon.png"
      }
@@ -19267,7 +19267,7 @@
      "shield": "castle/knight/damage/shield.png",
      "body": "castle/knight/damage/body.png",
      "weapon": "castle/knight/damage/weapon.png",
-     "fingers": "castle/knight/damage/fingers.png",
+     "fingers": "castle/dark_knight/damage/fingers.png",
      "weapons": {
       "equipped": "castle/knight/damage/weapon.png"
      }
@@ -20362,8 +20362,8 @@
      "shield": "castle/knight/death/shield.png",
      "body": "castle/knight/death/body.png",
      "weapon": "castle/knight/death/weapon.png",
-     "fingers": "castle/knight/death/fingers.png",
-     "fx": "castle/knight/death/fx.png",
+     "fingers": "castle/dark_knight/death/fingers.png",
+     "fx": "castle/dark_knight/death/fx.png",
      "weapons": {
       "equipped": "castle/knight/death/weapon.png"
      }
@@ -26746,10 +26746,10 @@
       }
      ],
      "body": "castle/mage_frost/walk/body.png",
-     "weapon": "castle/mage_frost/walk/weapon.png",
-     "fingers": "castle/mage_frost/walk/fingers.png",
+     "weapon": "castle/mage_frost/idle/weapon.png",
+     "fingers": "castle/mage_frost/idle/fingers.png",
      "weapons": {
-      "equipped": "castle/mage_frost/walk/weapon.png"
+      "equipped": "castle/mage_frost/idle/weapon.png"
      }
     },
     "attack": {
@@ -39905,10 +39905,10 @@
       }
      ],
      "body": "bosses/crowned_mage/walk/body.png",
-     "weapon": "bosses/crowned_mage/walk/weapon.png",
-     "fingers": "bosses/crowned_mage/walk/fingers.png",
+     "weapon": "bosses/crowned_mage/idle/weapon.png",
+     "fingers": "bosses/crowned_mage/idle/fingers.png",
      "weapons": {
-      "equipped": "bosses/crowned_mage/walk/weapon.png"
+      "equipped": "bosses/crowned_mage/idle/weapon.png"
      }
     },
     "attack": {

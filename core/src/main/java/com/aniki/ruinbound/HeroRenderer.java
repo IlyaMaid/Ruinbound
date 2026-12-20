@@ -17,18 +17,30 @@ final class HeroRenderer {
 
     private static final class Sheets {
         final Texture body, fingers;
+        final JsonValue paths;
         final EnumMap<Weapon, Texture> weapons = new EnumMap<>(Weapon.class);
 
         Sheets(AssetLoader assets, JsonValue clip) {
             body = assets.texture(ROOT + clip.getString("body"));
             fingers = assets.texture(ROOT + clip.getString("fingers"));
-            for (Weapon weapon : Weapon.values()) {
-                String path = clip.get("weapons").getString(weapon.spriteName, null);
-                if (path != null) weapons.put(weapon, assets.texture(ROOT + path));
+            paths = clip.get("weapons");
+        }
+
+        void equip(AssetLoader assets, Weapon weapon) {
+            if (weapons.containsKey(weapon)) return;
+            String path = paths.getString(weapon.spriteName, null);
+            if (path != null) weapons.put(weapon, assets.texture(ROOT + path));
+        }
+
+        void release(AssetLoader assets, Weapon weapon) {
+            if (weapons.remove(weapon) != null) {
+                assets.unloadTexture(ROOT + paths.getString(weapon.spriteName));
             }
         }
     }
 
+    private final AssetLoader assets;
+    private Weapon first, second;
     private final SpriteBatch batch;
     private final WeaponRenderer weapons;
     private final HeroAnimation animation;
@@ -37,6 +49,7 @@ final class HeroRenderer {
     private final int feetX, feetY;
 
     HeroRenderer(SpriteBatch batch, AssetLoader assets, WeaponRenderer weapons) {
+        this.assets = assets;
         this.batch = batch;
         this.weapons = weapons;
         JsonValue data = assets.json(ROOT + "hero.json");
@@ -44,6 +57,19 @@ final class HeroRenderer {
         feetY = data.get("feet").getInt(1);
         animation = new HeroAnimation(data);
         for (JsonValue clip : data.get("clips")) sheets.put(clip.name, new Sheets(assets, clip));
+    }
+
+    // Only inventory changes touch the manager. Switching active slots never loads a sheet.
+    void prepare(Weapon a, Weapon b) {
+        if (first == a && second == b) return;
+        for (Sheets clip : sheets.values()) {
+            if (first != null && first != a && first != b) clip.release(assets, first);
+            if (second != null && second != a && second != b) clip.release(assets, second);
+            clip.equip(assets, a);
+            clip.equip(assets, b);
+        }
+        first = a;
+        second = b;
     }
 
     boolean playingDeath() {

@@ -22,7 +22,6 @@ public class Ruinbound extends Game {
         mainMenu = new MainMenuScreen(this);
         controls = new ControlsScreen(this);
         about = new AboutScreen(this);
-        game = new GameScreen(this, assets);
         setScreen(mainMenu);
         resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
@@ -47,6 +46,7 @@ public class Ruinbound extends Game {
         if (action == null) return;
         switch (action) {
             case NEW_GAME:
+                if (game == null) game = new GameScreen(this, assets);
                 game.restart();
                 setScreen(game);
                 break;
@@ -70,7 +70,7 @@ public class Ruinbound extends Game {
         super.dispose();
         Gdx.input.setInputProcessor(null);
         if (android) Gdx.input.setCatchKey(Input.Keys.BACK, false);
-        game.dispose();
+        if (game != null) game.dispose();
         ui.dispose();
         assets.dispose();
     }

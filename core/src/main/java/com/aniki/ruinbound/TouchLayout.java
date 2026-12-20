@@ -16,6 +16,7 @@ final class TouchLayout {
     final Rectangle pause = new Rectangle();
     final Rectangle restart = new Rectangle();
     final Rectangle health = new Rectangle();
+    float fieldLeft, fieldRight, safeBottom;
 
     void resize(int width, int height, Viewport game) {
         float scale = 480f / Math.min(width, height);
@@ -28,6 +29,9 @@ final class TouchLayout {
         float top = h - Gdx.graphics.getSafeInsetTop() * scale - 12;
         float bottom = Math.max(50, Math.max(margin, Gdx.graphics.getSafeInsetBottom()) * scale + 8);
         float field = game.getScreenX() * scale;
+        fieldLeft = field;
+        fieldRight = (game.getScreenX() + game.getScreenWidth()) * scale;
+        safeBottom = Gdx.graphics.getSafeInsetBottom() * scale;
         float radius = MathUtils.clamp((field-left)/2, 48, 72);
         stick.set(left + Math.max(radius, (field-left)/2), bottom+radius, radius);
         float unit = MathUtils.clamp((right - w + field)/164f, .78f, 1f);

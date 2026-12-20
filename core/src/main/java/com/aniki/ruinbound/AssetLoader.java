@@ -16,6 +16,12 @@ import static com.badlogic.gdx.graphics.Texture.TextureFilter.Nearest;
 final class AssetLoader implements Disposable {
     private final AssetManager manager = new AssetManager();
     private final TextureParameter pixelArt = new TextureParameter();
+    private InterfaceArt ui;
+
+    InterfaceArt ui() {
+        if (ui == null) ui = new InterfaceArt(this);
+        return ui;
+    }
 
     AssetLoader() {
         pixelArt.minFilter = Nearest;

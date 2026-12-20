@@ -5,7 +5,8 @@ import com.badlogic.gdx.utils.ObjectFloatMap;
 
 final class EnemyRenderer {
     private final EnemyArt art;
-    private final ObjectFloatMap<Projectile> shotAges = new ObjectFloatMap<>();
+    private ObjectFloatMap<Projectile> nextAges = new ObjectFloatMap<>();
+    private ObjectFloatMap<Projectile> shotAges = new ObjectFloatMap<>();
     private Room lastRoom;
     private EnemyAnimation[] animations;
     private boolean finalFall;
@@ -39,15 +40,16 @@ final class EnemyRenderer {
         }
 
         if (game.paused || game.heroHp == 0 || game.roomCompleted) return;
-        ObjectFloatMap.Entries<Projectile> ages = shotAges.entries();
-        while (ages.hasNext()) {
-            ObjectFloatMap.Entry<Projectile> age = ages.next();
-            if (!game.projectiles.contains(age.key)) ages.remove();
-            else shotAges.put(age.key, age.value + delta * 1000);
-        }
+        // Rebuild from live shots in one pass instead of searching the whole list for each old shot.
         for (Projectile shot : game.projectiles) {
-            if (shot.owner == ShotOwner.ENEMY && !shotAges.containsKey(shot)) shotAges.put(shot, 0);
+            if (shot.owner != ShotOwner.ENEMY) continue;
+            float age = shotAges.get(shot, -1);
+            nextAges.put(shot, age < 0 ? 0 : age + delta * 1000);
         }
+        shotAges.clear();
+        ObjectFloatMap<Projectile> empty = shotAges;
+        shotAges = nextAges;
+        nextAges = empty;
     }
 
     boolean playingFinalDeath() {
