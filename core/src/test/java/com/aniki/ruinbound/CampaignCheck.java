@@ -11,17 +11,25 @@ public final class CampaignCheck {
         new CampaignCheck().checkVolley();
         new CampaignCheck().checkClear();
         new CampaignCheck().checkRecovery();
+        new CampaignCheck().checkMelee(Weapon.SWORD);
+        new CampaignCheck().checkMelee(Weapon.CLEAVER);
+        new CampaignCheck().checkBowHit();
+        new CampaignCheck().checkBlockedShots();
+        new CampaignCheck().checkDash(EnemyType.RUNNER);
+        new CampaignCheck().checkDash(EnemyType.GOLEM);
+        new CampaignCheck().checkDash(EnemyType.GIANT);
+        System.out.println("Combat checks passed");
         new CampaignCheck().play();
     }
 
     private void checkVolley() {
-        Enemy boss = new Enemy(new Campaign.Spawn(EnemyType.CROWN, 288, 263));
-        boss.x = boss.spawnX;
-        boss.y = boss.spawnY;
-        boss.attackState = EnemyAttackState.READY;
-        boss.hp = boss.type.health;
-        game.enemies = new Enemy[] {boss};
-        for (int i = 0; i < 95; i++) tick(0, 0, false, false);
+        placeEnemy(EnemyType.CROWN, 288, 263);
+        int maxShots = 0;
+        for (int i = 0; i < 95; i++) {
+            tick(0, 0, false, false);
+            maxShots = Math.max(maxShots, game.projectiles.size());
+        }
+        require(maxShots == 5, "expected five projectiles in one fan");
         require(game.heroHp == GameSession.HERO_MAX_HP - 1, "one fan must deal one damage");
     }
 
@@ -54,7 +62,77 @@ public final class CampaignCheck {
         require(game.heroAttack == null, "switch bypassed crossbow recovery");
         for (int i = 0; i < 40; i++) tick(0, 0, false, false);
         require(game.heroAttack != null && !game.heroAttackReleased, "queued shot after recovery");
-        System.out.println("Combat checks passed");
+    }
+
+    private Enemy createEnemy(EnemyType type, int x, int y) {
+        Enemy enemy = new Enemy(new Campaign.Spawn(type, x, y));
+        enemy.x = x;
+        enemy.y = y;
+        enemy.attackState = EnemyAttackState.READY;
+        enemy.hp = type.health;
+        return enemy;
+    }
+
+    private Enemy placeEnemy(EnemyType type, int x, int y) {
+        Enemy enemy = createEnemy(type, x, y);
+        game.enemies = new Enemy[] {enemy};
+        return enemy;
+    }
+
+    private void checkMelee(Weapon weapon) {
+        Enemy near = createEnemy(EnemyType.STONE_GUARD, 344, 224);
+        Enemy far = createEnemy(EnemyType.STONE_GUARD, 368, 224);
+        game.enemies = new Enemy[] {far, near};
+        game.weaponSlots[0] = weapon;
+        game.facing.set(1, 0);
+        input.swingSword = true;
+        tick(0, 0, false, false);
+        input.swingSword = false;
+        for (int i = 0; i < 12; i++) tick(0, 0, false, false);
+        require(near.hp == near.type.health - weapon.damage, weapon + " nearest target");
+        int farDamage = weapon == Weapon.CLEAVER ? weapon.damage : 0;
+        require(far.hp == far.type.health - farDamage, weapon + " second target");
+        require(game.room.isGateOpen() == (weapon == Weapon.CLEAVER), weapon + " gate after melee");
+    }
+
+    private void checkBowHit() {
+        Enemy target = placeEnemy(EnemyType.STONE_GUARD, 480, 224);
+        input.selectedSlot = 1;
+        input.shotDirection.set(1, 0);
+        tick(0, 0, false, false);
+        input.shotDirection.setZero();
+        for (int i = 0; i < 8; i++) tick(0, 0, false, false);
+        require(game.projectiles.size() == 1, "bow release");
+        for (int i = 0; i < 30; i++) tick(0, 0, false, false);
+        require(target.hp == target.type.health - Weapon.BOW.damage, "arrow damage");
+        require(game.projectiles.isEmpty(), "arrow remained after hit");
+    }
+
+    private void checkBlockedShots() {
+        // In one frame the first two paths cross a crate, the third crosses the left wall.
+        Enemy target = placeEnemy(EnemyType.STONE_GUARD, 500, 288);
+        game.y = 284;
+        game.projectiles.add(new Projectile(ShotOwner.HERO, ProjectileArt.ARROW, 360, 304, 1, 0, 1));
+        game.projectiles.add(new Projectile(ShotOwner.ENEMY, ProjectileArt.ARROW, 500, 304, -1, 0, 1));
+        game.projectiles.add(new Projectile(ShotOwner.HERO, ProjectileArt.ARROW, 100, 240, -1, 0, 1));
+        game.update(input, .5f);
+        require(game.projectiles.isEmpty(), "arrow crossed a wall or cover");
+        require(target.hp == target.type.health && game.heroHp == GameSession.HERO_MAX_HP, "hit through cover");
+    }
+
+    private void checkDash(EnemyType type) {
+        Enemy enemy = placeEnemy(type, 144, type.boss ? 208 : 224);
+        tick(0, 0, false, false);
+        require(enemy.attackState == EnemyAttackState.DASH_WARNING, type + " dash warning");
+        for (int i = 0; i < 60 && enemy.attackState == EnemyAttackState.DASH_WARNING; i++) {
+            tick(0, 0, false, false);
+        }
+        require(enemy.attackState == EnemyAttackState.DASH && enemy.x == enemy.spawnX, type + " dash start");
+        for (int i = 0; i < 30 && enemy.attackState == EnemyAttackState.DASH; i++) {
+            tick(0, 0, false, false);
+        }
+        require(enemy.attackState == EnemyAttackState.RECOVERY && enemy.x > enemy.spawnX, type + " dash end");
+        require(game.heroHp == GameSession.HERO_MAX_HP - 1, type + " dash damage");
     }
 
     private void tick(float dx, float dy, boolean attack, boolean use) {
@@ -166,4 +244,3 @@ public final class CampaignCheck {
         require(!game.roomCompleted && game.roomNumber == 1 && game.heroHp == GameSession.HERO_MAX_HP, "restart");
     }
 }
-
