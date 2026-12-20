@@ -1,8 +1,15 @@
+plugins {
+  id 'jacoco'
+}
+
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 
 dependencies {
   api "com.badlogicgames.gdx:gdx:$gdxVersion"
+  testImplementation platform('org.junit:junit-bom:5.13.4')
+  testImplementation 'org.junit.jupiter:junit-jupiter'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
   testRuntimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
 
   if(enableGraalNative == 'true') {
@@ -28,4 +35,48 @@ tasks.register('touchCheck', JavaExec) {
   dependsOn testClasses
   classpath = sourceSets.test.runtimeClasspath
   mainClass = 'com.aniki.ruinbound.TouchCheck'
+}
+
+test {
+  useJUnitPlatform()
+}
+
+jacoco {
+  toolVersion = '0.8.13'
+}
+
+// Keep the full core report and provide focused views of the same JUnit execution data.
+def coverageGroups = [
+  Gameplay: ['GameSession', 'FrameCommands', 'Room', 'FloorWeapon'],
+  Combat: ['CombatSystem', 'HeroAttack', 'ProjectileSystem', 'Projectile', 'ProjectileArt',
+           'ShotOwner', 'EnemyAI', 'Enemy', 'EnemyAttackState', 'EnemyType', 'Weapon'],
+  Collision: ['RoomCollision', 'RoomGeometry', 'RoomObstacle'],
+  Campaign: ['Campaign', 'RoomDefinition', 'EnemySpawn']
+]
+
+coverageGroups.each { groupName, classes ->
+  def groupReport = tasks.register("jacoco${groupName}Report", JacocoReport) {
+    group = 'verification'
+    dependsOn test
+    executionData test
+    sourceDirectories.from(sourceSets.main.allSource.srcDirs)
+    classDirectories.from(sourceSets.main.output.classesDirs.asFileTree.matching {
+      classes.each { name ->
+        include "com/aniki/ruinbound/${name}.class", "com/aniki/ruinbound/${name}\$*.class"
+      }
+    })
+    reports {
+      html.required = true
+      xml.required = true
+    }
+  }
+  jacocoTestReport.dependsOn groupReport
+}
+
+jacocoTestReport {
+  dependsOn test
+  reports {
+    html.required = true
+    xml.required = true
+  }
 }

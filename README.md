@@ -8,7 +8,19 @@
 
 - ПК — выполни в PowerShell из корня проекта `.\gradlew.bat :lwjgl3:run`.
 - Android — подключи телефон с отладкой по USB, выбери модуль android, Default Activity и устройство, затем нажми Run.
-- Проверка логики — `.\gradlew.bat :core:campaignCheck`. Сначала выполняются три проверки боя, затем автоматическое прохождение кампании и перезапуск. Тест завершается ошибкой при нарушении условий.
+
+## Автоматические проверки
+
+Выполняй команды из корня проекта в PowerShell. Графическое окно и устройство Android не требуются.
+
+| Команда | Что проверяет |
+| --- | --- |
+| `.\gradlew.bat :core:test` | Все модульные тесты JUnit 5 |
+| `.\gradlew.bat :core:campaignCheck` | Боевые сценарии, прохождение кампании и перезапуск |
+| `.\gradlew.bat :core:touchCheck` | Сенсорный ввод, расположение элементов и команды кадра |
+| `.\gradlew.bat :core:jacocoTestReport` | Запускает JUnit и создаёт отчёты JaCoCo в HTML и XML |
+
+Результаты JUnit доступны в `core/build/reports/tests/test/index.html`. Общий отчёт покрытия находится в `core/build/reports/jacoco/test/html/index.html`. В соседних каталогах `jacocoGameplayReport`, `jacocoCombatReport`, `jacocoCollisionReport` и `jacocoCampaignReport` открой `html/index.html` для просмотра отдельных разделов. Покрытие учитывает только JUnit. Проверки `campaignCheck` и `touchCheck` выполняются отдельно.
 
 ## Управление
 
