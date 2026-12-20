@@ -86,30 +86,88 @@ public final class ScreenCheck extends Ruinbound {
     }
 
     private void finishRun(GameSession run, boolean victory) {
+        GameScreen play = (GameScreen) getScreen();
         if (victory) {
+            VoxelTextureCheck textures = new VoxelTextureCheck(this);
             FrameCommands exit = new FrameCommands();
             exit.interact = true;
             for (int room = 1; room <= GameSession.ROOM_COUNT; room++) {
                 require(run.roomNumber == room, "enter room " + room);
-                for (Enemy enemy : run.enemies) run.damageEnemy(enemy, enemy.hp);
+                play.render(0);
+                textures.check(run);
+                captureRoom(play, run);
+                textures.check(run);
+                // Force the last hits through the real projectile loop, including gate and volley cleanup.
+                for (Enemy enemy : run.enemies) {
+                    run.projectiles.add(new Projectile(ShotOwner.HERO, ProjectileArt.ARROW,
+                        enemy.cx(), enemy.cy(), 1, 0, enemy.hp));
+                }
+                play.render(0);
+                require(run.room.isGateOpen() && run.projectiles.isEmpty(), "immediate clearance in " + room);
                 if (room == GameSession.ROOM_COUNT) break;
+                play.render(.36f);
+                if (room == 4 || room == 8) capture("voxel-death-" + room);
+                play.render(1.2f);
                 run.x = run.map.exitX - GameSession.SQUARE_SIZE / 2;
                 run.y = run.geometry.gate.y - GameSession.SQUARE_SIZE;
                 run.update(exit, 0);
             }
             require(run.roomCompleted, "final boss defeated");
+            require(Gdx.input.getInputProcessor() == null, "victory waits for boss death");
+            play.render(.36f);
+            capture("voxel-death-12");
+            play.render(.6f);
+            textures.finish();
         } else {
             run.hurtHero(run.heroHp);
         }
         super.render();
         if (!victory) {
             require(Gdx.input.getInputProcessor() == null, "no invisible retry during the fall");
-            GameScreen play = (GameScreen) getScreen();
             play.render(.4f);
             capture("fall");
             play.render(.5f);
         }
         require(menu.actions[0] == RETRY && Gdx.input.getInputProcessor() == menu, "result takes input");
+    }
+
+    private void captureRoom(GameScreen play, GameSession run) {
+        switch (run.roomNumber) {
+            case 1:
+                capture("voxel-forest");
+                run.x = 214;
+                run.y = 172;
+                play.render(0);
+                play.render(EnemyType.RUNE_ARCHER.preparation);
+                break;
+            case 4:
+            case 8:
+                play.render(.45f);
+                capture(run.roomNumber == 4 ? "voxel-golem" : "voxel-giant");
+                return;
+            case 5:
+                play.render(.22f);
+                capture("voxel-crypt");
+                return;
+            case 9:
+                run.y = 211;
+                play.render(0);
+                capture("voxel-castle");
+                play.render(EnemyType.MAGE.preparation);
+                break;
+            case 12:
+                run.y = 253;
+                play.render(.65f);
+                capture("voxel-crown");
+                run.y = 154;
+                play.render(.60f);
+                break;
+            default: return;
+        }
+        require(run.projectiles.size() == (run.roomNumber == 12 ? 5 : 1), "volley in " + run.roomNumber);
+        play.render(.09f);
+        play.render(.09f);
+        capture("voxel-shot-" + run.roomNumber);
     }
 
     private void key(int key) {

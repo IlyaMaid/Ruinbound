@@ -12,7 +12,7 @@ import com.badlogic.gdx.utils.JsonValue;
 
 import static com.badlogic.gdx.graphics.Texture.TextureFilter.Nearest;
 
-/** One owner per application. Request assets on the render thread during initialization. */
+/** One owner per application. Request assets on the render thread outside a batch. */
 final class AssetLoader implements Disposable {
     private final AssetManager manager = new AssetManager();
     private final TextureParameter pixelArt = new TextureParameter();
@@ -33,6 +33,10 @@ final class AssetLoader implements Disposable {
             return manager.finishLoadingAsset(path);
         }
         return manager.get(path, Texture.class);
+    }
+
+    void unloadTexture(String path) {
+        manager.unload(path);
     }
 
     TextureRegion region(String path) {

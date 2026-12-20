@@ -30,7 +30,7 @@ final class GameRenderer {
     }
 
     boolean playingDeath() {
-        return world.hero.playingDeath();
+        return world.playingDeath();
     }
 
     Texture icon(Weapon weapon) {

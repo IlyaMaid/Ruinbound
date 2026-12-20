@@ -66,16 +66,16 @@ final class EffectsRenderer {
         }
     }
 
-    void drawProjectiles(List<Projectile> projectiles) {
+    void drawProjectiles(List<Projectile> projectiles, EnemyRenderer enemies) {
         for (Projectile shot : projectiles) {
-            if (shot.art == ProjectileArt.MAGIC) {
+            if (shot.owner == ShotOwner.ENEMY) {
+                enemies.drawShot(batch, shot);
+            } else if (shot.art == ProjectileArt.MAGIC) {
                 float size = 14f;
                 batch.draw(magicOrb, shot.x - size / 2f, shot.y - size / 2f, size, size);
             } else {
                 float rotation = MathUtils.atan2(shot.velocityY, shot.velocityX) * MathUtils.radDeg;
-                if (shot.owner == ShotOwner.ENEMY) batch.setColor(.95f, .60f, 1f, 1f);
                 weapons.drawArrow(shot.x, shot.y, rotation);
-                batch.setColor(1f, 1f, 1f, 1f);
             }
         }
     }

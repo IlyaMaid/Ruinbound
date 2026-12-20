@@ -7,42 +7,7 @@ import java.util.Map;
 
 /** Presentation clocks only. Attack phases and walking are driven by the session. */
 final class HeroAnimation {
-    private static final String[] DIRECTIONS = {"down", "left", "right", "up"};
-
-    private static final class Clip {
-        final JsonValue[][] frames;
-        final int[] ends;
-        final int hit;
-        final int duration;
-
-        Clip(JsonValue data) {
-            ends = data.get("ms").asIntArray();
-            for (int i = 1; i < ends.length; i++) ends[i] += ends[i - 1];
-            duration = ends[ends.length - 1];
-            hit = data.get("event").isNull() ? 0 : data.get("event").getInt("frame");
-            frames = new JsonValue[DIRECTIONS.length][ends.length];
-            for (JsonValue frame : data.get("frames")) {
-                for (int d = 0; d < DIRECTIONS.length; d++) {
-                    if (DIRECTIONS[d].equals(frame.getString("dir"))) frames[d][frame.getInt("frame")] = frame;
-                }
-            }
-        }
-
-        int index(float ms) {
-            int i = 0;
-            while (i + 1 < ends.length && ms >= ends[i]) i++;
-            return i;
-        }
-
-        int attackIndex(boolean released, float progress) {
-            int split = hit == 0 ? 0 : ends[hit - 1];
-            int start = released ? split : 0;
-            int end = released || split == 0 ? duration : split;
-            return index(Math.min(end - 1, start + progress * (end - start)));
-        }
-    }
-
-    private final Map<String, Clip> clips = new HashMap<>();
+    private final Map<String, AnimationClip> clips = new HashMap<>();
     private Room lastRoom;
     private int hp;
     private float elapsed;
@@ -52,7 +17,7 @@ final class HeroAnimation {
     private int index;
 
     HeroAnimation(JsonValue data) {
-        for (JsonValue clip : data.get("clips")) clips.put(clip.name, new Clip(clip));
+        for (JsonValue clip : data.get("clips")) clips.put(clip.name, new AnimationClip(clip));
     }
 
     JsonValue frame() {
@@ -77,7 +42,7 @@ final class HeroAnimation {
         if (game.paused) return;
 
         HeroAttack attack = game.heroAttack;
-        Clip damage = clips.get("damage");
+        AnimationClip damage = clips.get("damage");
         damageLeft = game.heroHp < hp ? damage.duration : Math.max(0, damageLeft - delta * 1000);
         hp = game.heroHp;
         if (hp == 0) {
@@ -111,7 +76,7 @@ final class HeroAnimation {
     }
 
     private void play(String next, float delta) {
-        Clip clip = clips.get(next);
+        AnimationClip clip = clips.get(next);
         elapsed = !next.equals(action) ? 0 : elapsed + delta * 1000;
         if (next.equals("idle")) elapsed %= clip.duration;
         else elapsed = Math.min(elapsed, clip.duration);

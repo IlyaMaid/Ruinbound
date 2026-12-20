@@ -35,7 +35,7 @@ final class HudRenderer {
     }
 
     void draw(GameSession game, boolean mobile, boolean finished) {
-        Enemy boss = !finished && game.enemies[0].type.boss ? game.enemies[0] : null;
+        Enemy boss = !finished && game.enemies[0].type.boss && game.enemies[0].hp > 0 ? game.enemies[0] : null;
         context.beginShapes();
         if (boss != null) drawBossHealth(boss);
         if (!mobile) drawBackground(game.heroHp, HERO_MAX_HP, game.activeSlot, game.weaponSlots.length);

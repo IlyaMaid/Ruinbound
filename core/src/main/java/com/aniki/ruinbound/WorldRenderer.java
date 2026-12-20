@@ -12,7 +12,7 @@ final class WorldRenderer {
     private final RenderContext context;
     private final Matrix4 world = new Matrix4();
     private final RoomRenderer room;
-    final HeroRenderer hero;
+    private final HeroRenderer hero;
     private final EnemyRenderer enemies;
     private final EffectsRenderer effects;
 
@@ -30,7 +30,12 @@ final class WorldRenderer {
         context.setProjection(world.set(screen).translate(-Math.round(scrollX), -Math.round(scrollY), 0));
     }
 
+    boolean playingDeath() {
+        return hero.playingDeath() || enemies.playingFinalDeath();
+    }
+
     void draw(GameSession game, Matrix4 screen, boolean mobile, boolean finished, float delta) {
+        enemies.update(game, delta);
         updateCamera(game, screen);
         SpriteBatch batch = context.batch;
         batch.begin();
@@ -55,9 +60,9 @@ final class WorldRenderer {
         }
 
         batch.begin();
-        enemies.drawAll(batch, game.enemies, finished);
+        enemies.drawAll(batch);
         hero.draw(game, delta);
-        effects.drawProjectiles(game.projectiles);
+        effects.drawProjectiles(game.projectiles, enemies);
         if (!finished) room.drawLootLabels(game, mobile);
         batch.end();
     }
