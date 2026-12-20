@@ -11,7 +11,7 @@ final class Campaign {
     static final RoomDefinition[] ROOMS = {
         new RoomDefinition(1, RUINS, 640, 480, 300, 220, 320, REINFORCED_BOW,
             crates(418, 280),
-            new EnemySpawn(STONE_GUARD, 500, 320),
+            new EnemySpawn(STONE_GUARD, 500, 320, HEAVY_SWORD),
             new EnemySpawn(RUNE_ARCHER, 116, 176)),
 
         new RoomDefinition(2, RUINS, 640, 480, 300, 220, 320, FOREST_SPEAR,
@@ -24,7 +24,7 @@ final class Campaign {
             columns(280, 220,  632, 220,  280, 464,  632, 464),
             new EnemySpawn(STONE_GUARD, 170, 260),
             new EnemySpawn(RUNE_ARCHER, 740, 260),
-            new EnemySpawn(STONE_GUARD, 462, 560)),
+            new EnemySpawn(STONE_GUARD, 462, 560, HEAVY_SWORD)),
 
         new RoomDefinition(4, RUINS, 768, 608, 364, 96, 384, null,
             crates(156, 280,  564, 280),

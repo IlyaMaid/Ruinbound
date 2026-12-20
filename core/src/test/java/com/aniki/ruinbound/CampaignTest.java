@@ -58,8 +58,23 @@ class CampaignTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"1, 0, HEAVY_SWORD", "2, 2, HUNTER_BOW", "6, 1, CLEAVER", "10, 1, SABRE", "11, 3, STAFF"})
+    @CsvSource({"1, 0, HEAVY_SWORD", "2, 2, HUNTER_BOW", "3, 2, HEAVY_SWORD",
+        "6, 1, CLEAVER", "10, 1, SABRE", "11, 3, STAFF"})
     void enemiesCarryExpectedDrops(int number, int index, Weapon drop) {
         assertEquals(drop, Campaign.ROOMS[number - 1].spawns[index].drop);
+    }
+
+    @Test
+    void atMostOneEnemyDropPerRoom() {
+        int totalDrops = 0;
+        for (RoomDefinition room : Campaign.ROOMS) {
+            int drops = 0;
+            for (EnemySpawn spawn : room.spawns) {
+                if (spawn.drop != null) drops++;
+            }
+            assertTrue(drops <= 1, "Room " + room.id);
+            totalDrops += drops;
+        }
+        assertEquals(6, totalDrops);
     }
 }

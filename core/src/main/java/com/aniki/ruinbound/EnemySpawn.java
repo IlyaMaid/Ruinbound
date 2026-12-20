@@ -6,7 +6,7 @@ final class EnemySpawn {
     final int x, y;
 
     EnemySpawn(EnemyType type, int x, int y) {
-        this(type, x, y, type == EnemyType.STONE_GUARD ? Weapon.HEAVY_SWORD : null);
+        this(type, x, y, null);
     }
 
     EnemySpawn(EnemyType type, int x, int y, Weapon drop) {
