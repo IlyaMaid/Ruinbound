@@ -1,0 +1,41 @@
+main
+controls
+about
+2340x1080 density 3.0 insets LRTB 111/0/0/0
+324x63 135x108 158x123 158x123 272x114 321x321 263x263 
+game
+two-pointers
+bow
+pause
+chest
+swap
+gate
+fall
+defeat
+room 1 fps=123 attack=READY hp=3
+room-1
+room 2 fps=120 attack=RECOVERY hp=2
+room-2
+room 3 fps=120 attack=READY hp=3
+room-3
+room 4 fps=114 attack=RECOVERY hp=2
+room-4
+room 5 fps=116 attack=READY hp=3
+room-5
+room 6 fps=120 attack=READY hp=3
+room-6
+room 7 fps=120 attack=READY hp=3
+room-7
+room 8 fps=120 attack=DASH hp=3
+room-8
+room 9 fps=111 attack=READY hp=3
+room-9
+room 10 fps=120 attack=READY hp=3
+room-10
+room 11 fps=120 attack=READY hp=3
+room-11
+room 12 fps=117 attack=RANGED_WINDUP hp=3
+boss
+victory
+UI checks passed
+

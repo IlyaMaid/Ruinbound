@@ -1,73 +1,74 @@
 package com.aniki.ruinbound;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-
-import java.util.EnumMap;
-import java.util.Locale;
-
+/** Trees grow from the outer parapet. Vines hang only from complete north wall sections. */
 final class RuinsVegetation {
-    private static final int SCALE = RoomTiles.TILE_SCALE;
-    private static final int TILE = 32 * SCALE;
-    private static final int OVERHANG = 8 * SCALE;
+    private RuinsVegetation() {}
 
-    private enum Art {
-        CAP_CLEAN, CAP_LIGHT, CAP_DENSE, FLOOR_FISSURE, GRASS_A, GRASS_B,
-        IVY_LEFT, IVY_RIGHT, ROOTS_LEFT, ROOTS_RIGHT, SIDE_LEFT, SIDE_RIGHT
-    }
-
-    private final EnumMap<Art, Texture> textures = new EnumMap<>(Art.class);
-
-    RuinsVegetation() {
-        for (Art art : Art.values()) {
-            String name = art.name().toLowerCase(Locale.ROOT).replace('_', '-');
-            Texture texture = new Texture(Gdx.files.internal("forest/" + name + ".png"));
-            texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-            textures.put(art, texture);
+    static void place(RoomTiles t, int room) {
+        int w = t.width, h = t.height;
+        switch (room) {
+            case 1:
+                tree(t, false, h - 4, 0);
+                tree(t, true, 188, 1);
+                vines(t, 2, 7);
+                t.wall("fallen", w - 32, h - 64, false);
+                t.floorDetail("rocks", 132, 72);
+                t.prop("mushroom", 88, 88);
+                t.prop("fern1", w - 100, h - 104);
+                t.prop("fern0", 212, 56);
+                break;
+            case 2:
+                tree(t, true, h, 2);
+                tree(t, false, 224, 1);
+                vines(t, 1, 3, 6);
+                t.wall("fallen", 32, 0, true);
+                t.prop("fern2", w - 154, 60);
+                t.prop("mushroom", w - 98, 76);
+                t.floorDetail("rocks", w - 72, 196);
+                t.prop("fern0", 82, h - 128);
+                t.wall("pilaster", 148, h - 64, false);
+                break;
+            case 3:
+                tree(t, false, h - 8, 1);
+                tree(t, true, 224, 0);
+                tree(t, false, 328, 2);
+                vines(t, 2, 4, 5, 9, 12);
+                t.wall("fallen", w - 32, h - 64, false);
+                t.wall("fallen", 32, 0, true);
+                for (int x : new int[]{188, w - 188}) {
+                    t.wall("pilaster", x, h - 64, false);
+                    t.floorDetail("rocks", x, 96);
+                    t.prop("fern1", x - 36, 74);
+                }
+                t.prop("mushroom", 92, 178);
+                t.prop("fern0", w - 80, 460);
+                t.floorDetail("rocks", w - 95, 490);
+                break;
+            case 4:
+                vines(t, 2, 3, 8, 9);
+                for (boolean right : new boolean[]{false,true}) {
+                    tree(t, right, h, 0);
+                    tree(t, right, 188, 2);
+                    int x = right ? w - 172 : 172;
+                    t.wall("altar", x, h - 72, false);
+                    t.prop("shard", x, 86);
+                    t.floorDetail("light", x, 14);
+                    t.floorDetail("light", x, h - 124);
+                    t.prop("fern1", right ? w - 76 : 76, 254);
+                    t.floorDetail("rocks", right ? w - 86 : 86, 304);
+                }
+                break;
+            default: throw new IllegalArgumentException("Invalid ruins room " + room);
         }
     }
 
-    void drawNorthRun(SpriteBatch batch, float start, float end, float northY, boolean right) {
-        float y = northY - OVERHANG;
-        for (float x = start; x < end; x += TILE) {
-            int section = (int) ((x - start) / TILE);
-            float width = Math.min(TILE, end - x);
-            boolean nearGate = right ? section == 0 : end - x <= TILE;
-            int variation = (section + (right ? 1 : 0)) % 3;
-            Art cap = nearGate ? Art.CAP_CLEAN : variation == 0 ? Art.CAP_LIGHT
-                : variation == 1 ? Art.CAP_DENSE : Art.CAP_CLEAN;
-            batch.draw(textures.get(cap), x, y, width, TILE, 0, 0, (int) (width / SCALE), 32, false, false);
-            if (width < TILE || cap == Art.CAP_CLEAN) continue;
-            if (cap == Art.CAP_DENSE) draw(batch, right ? Art.IVY_RIGHT : Art.IVY_LEFT, x, y);
-            draw(batch, cap == Art.CAP_DENSE ? Art.GRASS_A : Art.GRASS_B, x, y);
+    private static void tree(RoomTiles t, boolean right, int top, int variant) {
+        t.wall("tree" + variant, right ? t.width - 74 : 74, top - 156, right);
+    }
+
+    private static void vines(RoomTiles t, int... sections) {
+        for (int section : sections) {
+            t.wall("ivy" + (section % 3), section * 64 + 32, t.height - 64, false);
         }
-    }
-
-    void drawFloorEdges(SpriteBatch batch, float left, float right, float bottom, float top) {
-        Texture fissure = textures.get(Art.FLOOR_FISSURE);
-        for (float y = top - 2 * TILE; y >= bottom + TILE; y -= 3 * TILE) {
-            batch.draw(fissure, left, y, TILE, TILE, 0, 0, 32, 32, false, false);
-            if (y - TILE >= bottom + TILE) {
-                batch.draw(fissure, right - TILE, y - TILE, TILE, TILE, 0, 0, 32, 32, true, false);
-            }
-        }
-    }
-
-    void drawWallEdges(SpriteBatch batch, float left, float right, float northY, float sideBottom) {
-        draw(batch, Art.ROOTS_LEFT, left, northY - OVERHANG);
-        draw(batch, Art.ROOTS_RIGHT, right - TILE, northY - OVERHANG);
-        for (float y = sideBottom + OVERHANG; y + TILE < northY - TILE; y += 2 * TILE) {
-            draw(batch, Art.SIDE_LEFT, left, y);
-            draw(batch, Art.SIDE_RIGHT, right - TILE, y + OVERHANG * 2f);
-        }
-    }
-
-    private void draw(SpriteBatch batch, Art art, float x, float y) {
-        batch.draw(textures.get(art), x, y, TILE, TILE);
-    }
-
-    void dispose() {
-        for (Texture texture : textures.values()) texture.dispose();
     }
 }

@@ -18,7 +18,7 @@ static BufferedImage img(String n)throws Exception{return ImageIO.read(new File(
 static void paint(Graphics2D g,BufferedImage b,int j,int d,int x,int y,int z){g.drawImage(b,x,y,x+40*z,y+40*z,j*40,d*40,j*40+40,d*40+40,null);}
 static void gif(String name,boolean mg)throws Exception{
  var walk=img(name+"-walk");var wind=img(name+(mg?"-cast":"-dash")+"-windup");var hit=img(name+(mg?"-cast-release":"-dash"));
- var idle=ImageIO.read(new File("../../assets/enemies/"+name+"-idle.png"));
+ var idle=ImageIO.read(new File("../legacy/enemies/"+name+"-idle.png"));
  var tile=read(mg?"castle.raw":"crypt.raw",384,112,true);
  var writer=ImageIO.getImageWritersBySuffix("gif").next();
  try(var stream=new FileImageOutputStream(new File(out,name+"-2x.gif"))){

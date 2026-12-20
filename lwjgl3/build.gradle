@@ -51,6 +51,28 @@ dependencies {
 
 def os = System.properties['os.name'].toLowerCase(Locale.ROOT)
 
+tasks.register('screenCheck', JavaExec) {
+  group = 'verification'
+  description = 'Checks navigation in a hidden LWJGL window and captures the screens.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  workingDir = rootProject.file('assets')
+  mainClass = 'com.aniki.ruinbound.ScreenCheck'
+  systemProperty 'screenCheckDir', layout.buildDirectory.dir('reports/screens').get().asFile.absolutePath
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
+tasks.register('performanceCheck', JavaExec) {
+  group = 'verification'
+  description = 'Render 300 frames in each room with a synthetic stress scene in room 9.'
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  workingDir = rootProject.file('assets')
+  mainClass = 'com.aniki.ruinbound.PerformanceCheck'
+  systemProperty 'cycles', providers.gradleProperty('cycles').getOrElse('5')
+  if (os.contains('mac')) jvmArgs '-XstartOnFirstThread'
+}
+
 run {
   workingDir = rootProject.file('assets').path
 // You can uncomment the next line if your IDE claims a build failure even when the app closed properly.

@@ -1,0 +1,129 @@
+forest.png
+size: 384, 370
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+seal
+  bounds: 0, 0, 128, 128
+light
+  bounds: 130, 0, 96, 96
+tree0
+  bounds: 228, 0, 74, 78
+tree1
+  bounds: 304, 0, 74, 78
+tree2
+  bounds: 0, 130, 74, 78
+broken1
+  bounds: 76, 130, 24, 44
+broken0
+  bounds: 102, 130, 24, 36
+altar
+  bounds: 128, 130, 44, 36
+slab0
+  bounds: 174, 130, 32, 32
+slab1
+  bounds: 208, 130, 32, 32
+slab2
+  bounds: 242, 130, 32, 32
+slab3
+  bounds: 276, 130, 32, 32
+slab4
+  bounds: 310, 130, 32, 32
+slab5
+  bounds: 344, 130, 32, 32
+slab6
+  bounds: 0, 210, 32, 32
+slab7
+  bounds: 34, 210, 32, 32
+slab8
+  bounds: 68, 210, 32, 32
+slab9
+  bounds: 102, 210, 32, 32
+slab10
+  bounds: 136, 210, 32, 32
+slab11
+  bounds: 170, 210, 32, 32
+slab12
+  bounds: 204, 210, 32, 32
+slab13
+  bounds: 238, 210, 32, 32
+slab14
+  bounds: 272, 210, 32, 32
+slab15
+  bounds: 306, 210, 32, 32
+slab16
+  bounds: 340, 210, 32, 32
+slab17
+  bounds: 0, 244, 32, 32
+slab18
+  bounds: 34, 244, 32, 32
+slab19
+  bounds: 68, 244, 32, 32
+slab20
+  bounds: 102, 244, 32, 32
+slab21
+  bounds: 136, 244, 32, 32
+slab22
+  bounds: 170, 244, 32, 32
+slab23
+  bounds: 204, 244, 32, 32
+slab24
+  bounds: 238, 244, 32, 32
+slab25
+  bounds: 272, 244, 32, 32
+slab26
+  bounds: 306, 244, 32, 32
+slab27
+  bounds: 340, 244, 32, 32
+slab28
+  bounds: 0, 278, 32, 32
+slab29
+  bounds: 34, 278, 32, 32
+slab30
+  bounds: 68, 278, 32, 32
+slab31
+  bounds: 102, 278, 32, 32
+face_lower_mid
+  bounds: 136, 278, 32, 32
+face_upper_mossy
+  bounds: 170, 278, 32, 32
+face_upper_mid
+  bounds: 204, 278, 32, 32
+top_m017_ew
+  bounds: 238, 278, 32, 32
+top_m068_ns
+  bounds: 272, 278, 32, 32
+top_m020_nw_notch-se
+  bounds: 306, 278, 32, 32
+top_m080_ne_notch-sw
+  bounds: 340, 278, 32, 32
+top_m005_sw_notch-ne
+  bounds: 0, 312, 32, 32
+top_m065_es_notch-nw
+  bounds: 34, 312, 32, 32
+gate
+  bounds: 68, 312, 48, 32
+passage
+  bounds: 118, 312, 48, 32
+pilaster
+  bounds: 168, 312, 24, 32
+ivy0
+  bounds: 194, 312, 32, 32
+ivy1
+  bounds: 228, 312, 32, 32
+ivy2
+  bounds: 262, 312, 32, 32
+fallen
+  bounds: 296, 312, 32, 32
+fern0
+  bounds: 330, 312, 32, 24
+fern1
+  bounds: 0, 346, 32, 24
+fern2
+  bounds: 34, 346, 32, 24
+rocks
+  bounds: 68, 346, 28, 22
+shard
+  bounds: 98, 346, 16, 20
+mushroom
+  bounds: 116, 346, 16, 18

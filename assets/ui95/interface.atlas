@@ -1,0 +1,75 @@
+interface.png
+size: 384, 178
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+disc
+  bounds: 0, 0, 72, 72
+held
+  bounds: 74, 0, 72, 72
+bow
+  bounds: 148, 0, 72, 72
+staff
+  bounds: 222, 0, 72, 72
+OPEN_CHEST
+  bounds: 296, 0, 48, 48
+SWAP
+  bounds: 0, 74, 48, 48
+knob
+  bounds: 50, 74, 36, 36
+logo
+  bounds: 88, 74, 184, 36
+stone
+  bounds: 274, 74, 32, 32
+focus
+  bounds: 308, 74, 32, 32
+pressed
+  bounds: 342, 74, 32, 32
+skull
+  bounds: 0, 124, 32, 32
+gear
+  bounds: 34, 124, 32, 32
+heart_full
+  bounds: 68, 124, 32, 32
+sword
+  bounds: 102, 124, 32, 32
+key
+  bounds: 136, 124, 32, 32
+star
+  bounds: 170, 124, 32, 32
+armor
+  bounds: 204, 124, 32, 32
+reinforced-bow
+  bounds: 238, 124, 20, 20
+hunter
+  bounds: 260, 124, 20, 20
+crossbow
+  bounds: 282, 124, 20, 20
+heavy-sword
+  bounds: 304, 124, 20, 20
+spear
+  bounds: 326, 124, 20, 20
+cleaver
+  bounds: 348, 124, 20, 20
+sabre
+  bounds: 0, 158, 20, 20
+warden
+  bounds: 22, 158, 22, 18
+pause
+  bounds: 46, 158, 16, 16
+book
+  bounds: 64, 158, 16, 16
+gate
+  bounds: 82, 158, 16, 16
+back
+  bounds: 100, 158, 16, 16
+play
+  bounds: 118, 158, 16, 16
+crown
+  bounds: 136, 158, 20, 16
+floor
+  bounds: 158, 158, 16, 16
+gem
+  bounds: 176, 158, 12, 12
+pixel
+  bounds: 190, 158, 1, 1
